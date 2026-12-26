@@ -1,0 +1,1948 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEAD STAR PROTOCOL: INTERCEPT - Arcade Edition</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{background:#008080;font-family:Tahoma,"MS Sans Serif","Segoe UI","Noto Sans",sans-serif;
+       font-size:12px;color:#000;user-select:none;cursor:default}
+  .hidden{display:none!important}
+
+  /* ---- Win95 bevels ---- */
+  .out{background:#c0c0c0;border:1px solid;border-color:#dfdfdf #000 #000 #dfdfdf;
+       box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080}
+  .in{background:#c0c0c0;border:1px solid;border-color:#808080 #fff #fff #808080;
+      box-shadow:inset 1px 1px 0 #000,inset -1px -1px 0 #dfdfdf}
+  button.w95{min-width:80px;padding:4px 14px;font:12px Tahoma,"MS Sans Serif",sans-serif;background:#c0c0c0;
+       border:1px solid;border-color:#fff #000 #000 #fff;box-shadow:inset 1px 1px 0 #dfdfdf,inset -1px -1px 0 #808080;cursor:default}
+  button.w95:active{border-color:#000 #fff #fff #000;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #dfdfdf}
+  button.w95.default{outline:1px solid #000;outline-offset:-4px}
+  input.w95{font:12px Tahoma,sans-serif;padding:3px 6px;border:1px solid;
+       border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #000,inset -1px -1px 0 #dfdfdf;
+       background:#fff;outline:none}
+
+  /* ---- desktop ---- */
+  #desktop{position:fixed;inset:0;overflow:hidden}
+  #icons{position:absolute;left:10px;top:10px;z-index:10;display:flex;flex-direction:column;gap:18px}
+  .dicon{width:84px;text-align:center;color:#fff;padding:2px}
+  .dicon svg{display:block;margin:0 auto}
+  .dicon .lbl{display:inline-block;margin-top:4px;font-size:11px;line-height:1.25;padding:1px 3px;
+       text-shadow:1px 1px 0 #000}
+  .dicon.sel .lbl{background:#000080;text-shadow:none}
+
+  /* ---- windows ---- */
+  .window{position:absolute;z-index:100;background:#c0c0c0;border:1px solid;
+       border-color:#dfdfdf #000 #000 #dfdfdf;padding:3px;
+       box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080,3px 3px 0 rgba(0,0,0,.30)}
+  .titlebar{height:22px;display:flex;align-items:center;gap:5px;padding:0 2px 0 4px;
+       background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;font-size:12px}
+  .window.inactive .titlebar{background:linear-gradient(90deg,#808080,#b0b0b0);color:#e4e4e4}
+  .tticon{flex:0 0 auto;display:flex;align-items:center}
+  .ttext{flex:1 1 auto;overflow:hidden;white-space:nowrap}
+  .tbtns{display:flex;gap:2px;flex:0 0 auto}
+  .tbtn{width:18px;height:16px;background:#c0c0c0;border:1px solid;border-color:#fff #000 #000 #fff;
+       box-shadow:inset 1px 1px 0 #dfdfdf,inset -1px -1px 0 #808080;font:bold 11px/13px Tahoma,sans-serif;
+       text-align:center;color:#000}
+  .tbtn:active{border-color:#808080 #fff #fff #808080;box-shadow:none}
+  .tbtn.dis{color:#808080;text-shadow:1px 1px 0 #fff}
+  .menubar{display:flex;padding:2px 0 1px}
+  .menubar span{padding:3px 9px}
+  .menubar span:hover,.menubar span.open{background:#000080;color:#fff}
+  .menubar.static span:hover{background:transparent;color:#000}
+  .winbody{border:1px solid;border-color:#808080 #fff #fff #808080;
+       box-shadow:inset 1px 1px 0 #000,inset -1px -1px 0 #dfdfdf;background:#000;line-height:0}
+  #screen{display:block;outline:none;cursor:crosshair;touch-action:none}
+  .statusbar{display:flex;gap:3px;padding-top:3px}
+  .sbar{border:1px solid;border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #000,inset -1px -1px 0 #dfdfdf;
+       padding:3px 8px;font-size:11px;white-space:nowrap;overflow:hidden}
+  .sbar.grow{flex:1 1 auto}
+  #win-game{z-index:120}
+
+  /* ---- document windows (notepad etc) ---- */
+  .pad{background:#fff;border:1px solid;border-color:#808080 #fff #fff #808080;overflow:auto;padding:10px}
+  .notepad{font:13px/1.5 "Lucida Console","Courier New",monospace;background:#fff;color:#000}
+  .notepad h3{font-size:13px;margin:10px 0 4px;color:#000080}
+  .notepad p{margin:4px 0}
+  .notepad .k{color:#000080;font-weight:bold}
+  .sysinfo{background:#c0c0c0;font-size:12px;line-height:1.7}
+  .sysinfo b{color:#000080}
+
+  /* ---- dropdown menus ---- */
+  .dropdown{position:fixed;z-index:9550;min-width:200px;padding:2px;background:#c0c0c0;border:1px solid;
+       border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080,2px 2px 0 rgba(0,0,0,.3)}
+  .dd-it{display:flex;align-items:center;gap:8px;padding:5px 20px 5px 26px;font-size:12px;position:relative;white-space:nowrap}
+  .dd-it:hover{background:#000080;color:#fff}
+  .dd-it .chk{position:absolute;left:8px;width:12px}
+  .dd-it .k{margin-left:auto;color:#808080;padding-left:20px}
+  .dd-it:hover .k{color:#dfdfdf}
+  .dd-sep{border-top:1px solid #808080;border-bottom:1px solid #fff;margin:3px 2px;height:0}
+
+  /* ---- modal dialogs ---- */
+  #modal-layer{position:fixed;inset:0;z-index:9600;pointer-events:none}
+  #modal-layer .modal-back{position:fixed;inset:0;pointer-events:auto}
+  #modal-layer .window{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);
+       pointer-events:auto;min-width:380px;max-width:620px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080,4px 4px 0 rgba(0,0,0,.45)}
+  .dlg-body{display:flex;gap:14px;padding:16px 18px 8px;align-items:flex-start}
+  .dlgicon{flex:0 0 36px}
+  .dlgtext{font-size:12px;line-height:1.55;padding-top:2px;max-width:500px;overflow-wrap:anywhere}
+  .dlgtext .big{font-size:16px;font-weight:bold;margin-bottom:5px}
+  .dlgtext .dim{color:#444}
+  .dlgtext .jp{color:#000080}
+  .dlgtext .stats{margin:8px 0 2px;font:12px/1.75 "Courier New",monospace;white-space:pre}
+  .dlg-btns{display:flex;justify-content:center;gap:10px;padding:10px 12px 14px}
+  #ini-input{font:bold 22px "Courier New",monospace;letter-spacing:14px;width:126px;text-align:center;
+       text-transform:uppercase;margin-top:10px;padding-left:14px}
+  #run-input{width:100%;margin-top:10px;font:13px "Lucida Console","Courier New",monospace}
+
+  /* ---- taskbar + start menu ---- */
+  #taskbar{position:fixed;left:0;right:0;bottom:0;height:34px;background:#c0c0c0;border-top:1px solid #fff;
+       box-shadow:0 -1px 0 #dfdfdf;display:flex;align-items:center;gap:5px;padding:3px 4px;z-index:9000}
+  #startbtn{display:flex;align-items:center;gap:6px;font-weight:bold;font-size:12px;padding:3px 10px;background:#c0c0c0;
+       border:1px solid;border-color:#fff #000 #000 #fff;box-shadow:inset 1px 1px 0 #dfdfdf,inset -1px -1px 0 #808080}
+  #startbtn:active,#startbtn.open{border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #dfdfdf}
+  .flag{display:grid;grid-template-columns:8px 8px;grid-template-rows:7px 7px;transform:skewY(-8deg)}
+  .flag i:nth-child(1){background:#e0433b}.flag i:nth-child(2){background:#3aa85c}
+  .flag i:nth-child(3){background:#3a6cd4}.flag i:nth-child(4){background:#e0b43a}
+  #tasks{flex:0 1 auto;display:flex;gap:4px;min-width:0;overflow:hidden}
+  .taskbtn{width:240px;max-width:42vw;text-align:left;padding:4px 10px;font-size:12px;background:#c0c0c0;
+       border:1px solid;border-color:#fff #000 #000 #fff;box-shadow:inset 1px 1px 0 #dfdfdf,inset -1px -1px 0 #808080;
+       white-space:nowrap;overflow:hidden;font-family:inherit}
+  .taskbtn.active{border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #dfdfdf;font-weight:bold}
+  .tray{margin-left:auto;display:flex;align-items:center;gap:9px;padding:3px 10px;border:1px solid;
+       border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #000,inset -1px -1px 0 #dfdfdf;font-size:12px}
+  #tray-snd{display:flex;align-items:center}
+  #startmenu{position:fixed;left:3px;bottom:35px;width:232px;z-index:9700;display:flex;padding:3px;background:#c0c0c0;
+       border:1px solid;border-color:#dfdfdf #000 #000 #dfdfdf;
+       box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080,3px 3px 0 rgba(0,0,0,.3)}
+  .sm-side{width:28px;background:linear-gradient(180deg,#1084d0,#000080);color:#c0c0c0;font-weight:bold;font-size:15px;
+       letter-spacing:2px;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;padding:10px 0}
+  .sm-items{flex:1}
+  .sm-it{position:relative;display:flex;align-items:center;gap:9px;padding:8px 14px 8px 10px;font-size:13px}
+  .sm-it:hover{background:#000080;color:#fff}
+  .sm-it .arr{margin-left:auto}
+  .sm-sub{display:none;position:absolute;left:100%;top:-4px;min-width:210px;background:#c0c0c0;border:1px solid;
+       border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080,2px 2px 0 rgba(0,0,0,.3);
+       padding:2px;z-index:2;color:#000}
+  .sm-it:hover .sm-sub{display:block}
+  .sm-sep{border-top:1px solid #808080;border-bottom:1px solid #fff;margin:3px 4px;height:0}
+
+  /* ---- shutdown easter egg ---- */
+  #shutdown{position:fixed;inset:0;background:#000;z-index:9900;display:none;flex-direction:column;
+       align-items:center;justify-content:center;gap:20px;text-align:center}
+  #shutdown .msg{color:#ffb000;font:bold 24px/1.6 "Courier New",monospace;text-shadow:0 0 14px rgba(255,176,0,.45)}
+  #shutdown .sub{color:#157a3b;font:13px "Courier New",monospace}
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div id="icons">
+    <div class="dicon" data-act="game">
+      <svg width="34" height="34" viewBox="0 0 34 34"><polygon points="17,1 21,13 33,17 21,21 17,33 13,21 1,17 13,13" fill="#35ff7a" stroke="#0a5c28"/><circle cx="17" cy="17" r="3.5" fill="#ffb000" stroke="#7a5200"/></svg>
+      <span class="lbl">DEAD STAR<br>PROTOCOL</span>
+    </div>
+    <div class="dicon" data-act="manual">
+      <svg width="34" height="34" viewBox="0 0 34 34"><rect x="7" y="2" width="20" height="30" fill="#fff" stroke="#000"/><rect x="11" y="7" width="12" height="2" fill="#000080"/><rect x="11" y="13" width="12" height="1.5" fill="#808080"/><rect x="11" y="17" width="12" height="1.5" fill="#808080"/><rect x="11" y="21" width="8" height="1.5" fill="#808080"/></svg>
+      <span class="lbl">MANUAL.TXT</span>
+    </div>
+    <div class="dicon" data-act="computer">
+      <svg width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="4" width="28" height="20" fill="#c0c0c0" stroke="#000"/><rect x="6" y="7" width="22" height="14" fill="#000080"/><rect x="12" y="25" width="10" height="4" fill="#c0c0c0" stroke="#000"/><rect x="8" y="29" width="18" height="2.5" fill="#c0c0c0" stroke="#000"/></svg>
+      <span class="lbl">My Computer</span>
+    </div>
+    <div class="dicon" data-act="bin">
+      <svg width="34" height="34" viewBox="0 0 34 34"><polygon points="9,10 25,10 23,30 11,30" fill="#dfdfdf" stroke="#000"/><rect x="7" y="6" width="20" height="4" fill="#c0c0c0" stroke="#000"/><line x1="14" y1="14" x2="15" y2="26" stroke="#808080"/><line x1="20" y1="14" x2="19" y2="26" stroke="#808080"/></svg>
+      <span class="lbl">Recycle Bin</span>
+    </div>
+  </div>
+
+  <!-- game window -->
+  <div class="window" id="win-game">
+    <div class="titlebar" id="game-tb">
+      <span class="tticon"><svg width="14" height="14" viewBox="0 0 34 34"><polygon points="17,1 21,13 33,17 21,21 17,33 13,21 1,17 13,13" fill="#35ff7a"/></svg></span>
+      <span class="ttext">DEAD STAR PROTOCOL: INTERCEPT - [TITLE]</span>
+      <span class="tbtns">
+        <b class="tbtn" id="game-min">_</b>
+        <b class="tbtn dis">&#9633;</b>
+        <b class="tbtn" id="game-x">&times;</b>
+      </span>
+    </div>
+    <div class="menubar" id="menubar">
+      <span data-menu="Game">Game</span><span data-menu="Options">Options</span><span data-menu="Help">Help</span>
+    </div>
+    <div class="winbody"><canvas id="screen" tabindex="0" aria-label="Dead Star Protocol: Intercept"></canvas></div>
+    <div class="statusbar">
+      <span class="sbar grow" id="status-text">Ready. Press ENTER to launch.</span>
+      <span class="sbar" id="status-snd">SND ON &middot; MUS ON</span>
+    </div>
+  </div>
+
+  <!-- notepad manual -->
+  <div class="window hidden" id="win-manual" style="left:330px;top:56px;width:560px">
+    <div class="titlebar">
+      <span class="tticon"><svg width="14" height="14" viewBox="0 0 34 34"><rect x="7" y="2" width="20" height="30" fill="#fff" stroke="#000"/></svg></span>
+      <span class="ttext">MANUAL.TXT - Notepad</span>
+      <span class="tbtns"><b class="tbtn wclose">&times;</b></span>
+    </div>
+    <div class="menubar static"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div>
+    <div class="pad notepad" style="height:400px">
+      <h3>DEAD STAR PROTOCOL: INTERCEPT - OPERATOR MANUAL</h3>
+      <p>ARCADE EDITION v2.00 &middot; (C)1995 ORBITAL SIGNAL LABORATORY</p>
+      <h3>MISSION</h3>
+      <p>Twelve constellations above the dead star have gone dark. Pilot the last interceptor,
+      recover <span class="k">4 signal nodes</span> in each sector to rebuild the figure, and survive
+      whatever answers. Twelve sectors. No reinforcements.</p>
+      <h3>CONTROLS</h3>
+      <p><span class="k">WASD / ARROWS</span> ... move<br>
+      <span class="k">SPACE (hold)</span> ... fire; locks heading so you can retreat<br>
+      <span class="k">MOUSE (hold)</span> ... aim at cursor and fire<br>
+      <span class="k">SHIFT</span> .......... dash: brief invulnerability, rams destroy<br>
+      <span class="k">P / ESC</span> ........ pause &nbsp;&nbsp;<span class="k">F2</span> ... new game<br>
+      <span class="k">M</span> ................ sound &nbsp;&nbsp;<span class="k">N</span> ... music<br>
+      <span class="k">S</span> ................ high scores (title screen)</p>
+      <h3>SHIPS AND CONTINUES</h3>
+      <p>You fly with <span class="k">3 ships</span> (4 on EASY, 2 on HARD). Losing a hull launches the
+      next ship at full strength. When the last ship falls you get one <span class="k">CONTINUE</span>:
+      nine seconds on the clock. Arcade rules.</p>
+      <h3>WEAPONS (timed pickups from kills)</h3>
+      <p><span class="k">SPREAD (S)</span> ... three-bolt fan, 10s<br>
+      <span class="k">RAPID (R)</span> .... double-rate cannon, 10s<br>
+      <span class="k">PIERCE (P)</span> ... bolts punch through armour, 8s<br>
+      Only one mod at a time - grabbing a new one replaces the old.</p>
+      <h3>HOSTILES</h3>
+      <p><span class="k">FRAGMENT</span> ... steady drifter, one hit<br>
+      <span class="k">HUNTER</span> ..... fast, leads your path, one hit<br>
+      <span class="k">STINGER</span> .... keeps its distance and shoots back; dodge the bolts<br>
+      <span class="k">HEAVY</span> ...... slow armour hive, five hits, hurts to touch</p>
+      <h3>SCORING</h3>
+      <p>NODE 500 &middot; SECTOR CLEAR 1000 x sector &middot; kills by type &middot; hull bonus on victory.
+      Difficulty multiplies score: EASY x0.75, NORMAL x1.0, HARD x1.5. Top 5 scores per
+      difficulty are remembered on this machine - with your initials.</p>
+      <h3>SECTORS</h3>
+      <p>01 THE WATCHER &middot; 02 BROKEN LADDER &middot; 03 THE OPEN GATE &middot; 04 THE DROWNED LENS<br>
+      05 TWIN SERPENTS &middot; 06 THE HOLLOW CROWN &middot; 07 DEAD STAR &middot; 08 SILENT COUNTER<br>
+      09 CROSSED WIRES &middot; 10 THE LONG TUNNEL &middot; 11 MOTH-EATEN STAR &middot; 12 THE LAST SIGNAL</p>
+      <h3>TIPS</h3>
+      <p>Dash THROUGH swarms, not away from them.<br>
+      Stingers first - their bolts end runs.<br>
+      Save the dash for the node rush; every node alerts the fleet.</p>
+    </div>
+  </div>
+
+  <!-- my computer -->
+  <div class="window hidden" id="win-computer" style="left:430px;top:150px;width:430px">
+    <div class="titlebar">
+      <span class="tticon"><svg width="14" height="14" viewBox="0 0 34 34"><rect x="3" y="4" width="28" height="20" fill="#c0c0c0" stroke="#000"/><rect x="6" y="7" width="22" height="14" fill="#000080"/></svg></span>
+      <span class="ttext">System Properties</span>
+      <span class="tbtns"><b class="tbtn wclose">&times;</b></span>
+    </div>
+    <div class="pad sysinfo" style="height:180px">
+      <b>System:</b><br>
+      &nbsp;Observatory OS 4.00.950 B<br>
+      &nbsp;486DX2-66 &middot; 8.0 MB RAM<br>
+      &nbsp;CRT 14 inch &middot; 256 colors<br>
+      <b>Dead Star Protocol:</b><br>
+      &nbsp;Licensed to: The Last Operator<br>
+      &nbsp;Memory free: not enough to forget
+    </div>
+  </div>
+
+  <!-- recycle bin -->
+  <div class="window hidden" id="win-bin" style="left:500px;top:230px;width:360px">
+    <div class="titlebar">
+      <span class="tticon"><svg width="14" height="14" viewBox="0 0 34 34"><polygon points="9,10 25,10 23,30 11,30" fill="#dfdfdf" stroke="#000"/></svg></span>
+      <span class="ttext">Recycle Bin</span>
+      <span class="tbtns"><b class="tbtn wclose">&times;</b></span>
+    </div>
+    <div class="pad sysinfo" style="height:110px">
+      The Recycle Bin is empty.<br>
+      The observatory keeps nothing.<br>
+      Neither should you.
+    </div>
+  </div>
+
+  <div id="modal-layer"></div>
+
+  <!-- start menu -->
+  <div id="startmenu" class="hidden">
+    <div class="sm-side">DEAD STAR 95</div>
+    <div class="sm-items">
+      <div class="sm-it">Programs<span class="arr">&rsaquo;</span>
+        <div class="sm-sub">
+          <div class="sm-it" data-act="game">Dead Star Protocol</div>
+          <div class="sm-it" data-act="manual">Manual.TXT</div>
+        </div>
+      </div>
+      <div class="sm-it" data-sm="run">Run...</div>
+      <div class="sm-it" data-sm="help">Help</div>
+      <div class="sm-sep"></div>
+      <div class="sm-it" data-sm="shutdown">Shut Down...</div>
+    </div>
+  </div>
+
+  <!-- taskbar -->
+  <div id="taskbar">
+    <button id="startbtn"><span class="flag"><i></i><i></i><i></i><i></i></span>Start</button>
+    <div id="tasks">
+      <button class="taskbtn active" id="task-game">DEAD STAR PROTOCOL</button>
+    </div>
+    <div class="tray">
+      <span id="tray-snd" title="Toggle sound">
+        <svg width="15" height="14"><polygon points="1,5 4,5 8,2 8,12 4,9 1,9" fill="#000"/><path d="M10 4 Q12 7 10 10" stroke="#000" fill="none"/></svg>
+      </span>
+      <span id="tray-clock">00:00</span>
+    </div>
+  </div>
+
+  <!-- shutdown easter egg -->
+  <div id="shutdown">
+    <div class="msg">It is now safe to turn off<br>your computer.</div>
+    <div class="sub">(click anywhere to give up)</div>
+  </div>
+</div>
+<script>
+"use strict";
+
+/* =====================================================================
+   1. CONFIG
+   ===================================================================== */
+const W = 960, H = 640;
+const TOP = 76, BOT = H - 36;                  // playfield bounds (HUD outside)
+const STEP = 1 / 120;
+const COL = { green:"#35ff7a", dim:"#157a3b", amber:"#ffb000", red:"#ff3b30",
+              white:"#e8ffe8", cyan:"#38e8ff", orange:"#ff7b2e" };
+const FONT = '"MS Gothic","Osaka-Mono","DejaVu Sans Mono",Menlo,Consolas,monospace';
+
+const PLAYER = {
+  speed:270, radius:11, hull:100, fireDelay:0.15, bulletSpeed:640,
+  dashSpeed:880, dashTime:0.19, dashInvuln:0.36, dashCooldown:1.5, hitInvuln:0.9
+};
+
+const WEAPONS = {
+  NORMAL:{ name:"CANNON", delay:0.15,  speed:640, dmg:1 },
+  SPREAD:{ name:"SPREAD", delay:0.17,  speed:600, dmg:1, dur:10 },
+  RAPID: { name:"RAPID",  delay:0.075, speed:700, dmg:1, dur:10 },
+  PIERCE:{ name:"PIERCE", delay:0.24,  speed:760, dmg:2, dur:8 }
+};
+const PICK_COL = { SPREAD:COL.amber, RAPID:COL.cyan, PIERCE:COL.white };
+
+const ENEMY = {
+  fragment:{ name:"FRAGMENT", r:13, speed:92,  hp:1, damage:12, score:100, turn:3.0, drop:0.045 },
+  hunter:  { name:"HUNTER",   r:11, speed:172, hp:1, damage:10, score:175, turn:2.3, drop:0.08 },
+  stinger: { name:"STINGER",  r:12, speed:126, hp:1, damage:12, score:250, turn:2.6, drop:0.17,
+             range:290, fireDelay:2.3, bulletSpeed:230, bulletDamage:9 },
+  heavy:   { name:"HEAVY",    r:24, speed:50,  hp:5, damage:24, score:450, turn:1.6, drop:0.28 }
+};
+
+const SECTORS = [
+  { name:"THE WATCHER", jp:"監視者",
+    brief:"Something old opens one eye.",
+    spawn:1.35, cap:9,  speed:1.00, mix:{fragment:0.80, hunter:0.14, heavy:0.06},
+    nodes:[[150,330],[480,190],[810,330],[480,550]],
+    links:[[0,1],[1,2],[2,3],[3,0]],
+    extra:[[480,330,0,2]] },
+  { name:"BROKEN LADDER", jp:"壊れた梯子",
+    brief:"The rungs do not meet. Climb anyway.",
+    spawn:1.05, cap:13, speed:1.12, mix:{fragment:0.58, hunter:0.24, stinger:0.10, heavy:0.08},
+    nodes:[[190,560],[760,462],[220,300],[780,172]],
+    links:[[0,1],[1,2],[2,3]],
+    extra:[[340,590,0],[610,488,1],[370,271,2],[630,202,3]] },
+  { name:"THE OPEN GATE", jp:"開いた門",
+    brief:"It was never locked. It was waiting.",
+    spawn:0.80, cap:18, speed:1.24, mix:{fragment:0.48, hunter:0.28, stinger:0.14, heavy:0.10},
+    nodes:[[110,585],[250,172],[710,172],[850,585]],
+    links:[[0,1],[1,2],[2,3]],
+    extra:[[480,138,1,2],[170,331,0,1],[790,331,2,3]] },
+  { name:"THE DROWNED LENS", jp:"沈んだレンズ",
+    brief:"Light bends around what is underneath.",
+    spawn:0.78, cap:19, speed:1.27, mix:{fragment:0.38, hunter:0.27, stinger:0.17, heavy:0.18},
+    nodes:[[270,205],[690,205],[690,541],[270,541]],
+    links:[[0,1],[1,2],[2,3],[3,0]],
+    extra:[[480,157,0,1],[480,585,2,3],[140,331,0,3],[820,331,1,2]] },
+  { name:"TWIN SERPENTS", jp:"双子の蛇",
+    brief:"Two hunters share one shadow.",
+    spawn:0.72, cap:20, speed:1.30, mix:{fragment:0.28, hunter:0.52, stinger:0.12, heavy:0.08},
+    nodes:[[90,172],[870,172],[870,585],[90,585]],
+    links:[[0,2],[1,3]],
+    extra:[[250,181,0],[710,181,1],[710,572,2],[250,572,3]] },
+  { name:"THE HOLLOW CROWN", jp:"虚ろな王冠",
+    brief:"The throne is empty. The guard remains.",
+    spawn:0.66, cap:22, speed:1.33, mix:{fragment:0.36, hunter:0.26, stinger:0.20, heavy:0.18},
+    nodes:[[130,257],[350,471],[610,471],[830,257]],
+    links:[[0,1],[1,2],[2,3]],
+    extra:[[300,266,0,1],[480,165,1,2],[660,266,2,3]] },
+  { name:"DEAD STAR", jp:"死せる星",
+    brief:"The last light. Bring it back.",
+    spawn:0.58, cap:24, speed:1.38, mix:{fragment:0.34, hunter:0.32, stinger:0.18, heavy:0.16},
+    nodes:[[480,148],[890,331],[480,561],[70,331]],
+    links:[[0,2],[1,3]],
+    extra:[[610,266,0,1],[610,471,1,2],[350,471,2,3],[350,266,3,0]] },
+  { name:"SILENT COUNTER", jp:"静かな分針",
+    brief:"The hands keep moving. Nothing is counted.",
+    spawn:0.55, cap:26, speed:1.42, mix:{fragment:0.28, hunter:0.32, stinger:0.20, heavy:0.20},
+    nodes:[[480,140],[820,330],[480,540],[140,330]],
+    links:[[0,1],[1,2],[2,3],[3,0]],
+    extra:[[480,340,0,2,1,3]] },
+  { name:"CROSSED WIRES", jp:"交差した配線",
+    brief:"Every connection is live. Touch nothing twice.",
+    spawn:0.52, cap:27, speed:1.44, mix:{fragment:0.24, hunter:0.30, stinger:0.26, heavy:0.20},
+    nodes:[[140,150],[820,150],[140,560],[820,560]],
+    links:[[0,1],[1,3],[3,2],[2,0]],
+    extra:[[480,355,0,3],[480,355,1,2]] },
+  { name:"THE LONG TUNNEL", jp:"長い廊下",
+    brief:"No ceiling. No floor. Only forward.",
+    spawn:0.50, cap:28, speed:1.46, mix:{fragment:0.22, hunter:0.28, stinger:0.28, heavy:0.22},
+    nodes:[[100,350],[340,350],[620,350],[880,350]],
+    links:[[0,1],[1,2],[2,3]],
+    extra:[[340,220,1],[340,480,1],[620,220,2],[620,480,2]] },
+  { name:"MOTH-EATEN STAR", jp:"蛾に食われた星",
+    brief:"The map is full of holes. So is the fleet.",
+    spawn:0.48, cap:29, speed:1.48, mix:{fragment:0.20, hunter:0.30, stinger:0.26, heavy:0.24},
+    nodes:[[170,180],[740,170],[240,540],[820,430]],
+    links:[[0,1],[1,3],[3,2],[2,0]],
+    extra:[[460,350,0,3],[460,350,1,2]] },
+  { name:"THE LAST SIGNAL", jp:"最後の信号",
+    brief:"Twelve constellations. One breath. Bring them all home.",
+    spawn:0.44, cap:31, speed:1.52, mix:{fragment:0.18, hunter:0.28, stinger:0.30, heavy:0.24},
+    nodes:[[480,130],[900,350],[480,570],[60,350]],
+    links:[[0,2],[1,3]],
+    extra:[[690,240,0,1],[690,460,1,2],[270,460,2,3],[270,240,3,0]] }
+];
+
+const DIFFICULTY = [
+  { name:"EASY",   speed:0.82, damage:0.6,  spawn:1.35, cap:0.7, repair:60, score:0.75, lives:4,
+    info:"Slower, fewer hostiles, 4 ships. Big repairs." },
+  { name:"NORMAL", speed:1.00, damage:1.0,  spawn:1.00, cap:1.0, repair:35, score:1.0, lives:3,
+    info:"The protocol as designed. 3 ships." },
+  { name:"HARD",   speed:1.12, damage:1.35, spawn:0.80, cap:1.25, repair:20, score:1.5, lives:2,
+    info:"Faster swarms, heavier damage, 2 ships. Score x1.5." }
+];
+const MAX_ENEMY_SPEED = 255;
+const HS_SIZE = 5;
+
+/* =====================================================================
+   2. CANVAS + SCALING
+   ===================================================================== */
+const canvas = document.getElementById("screen");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.style.width = W + "px";
+  canvas.style.height = H + "px";
+  canvas.width = Math.max(1, Math.round(W * dpr));
+  canvas.height = Math.max(1, Math.round(H * dpr));
+}
+addEventListener("resize", resize);
+resize();
+
+/* =====================================================================
+   3. AUDIO (SFX) + CHIPTUNE MUSIC ENGINE
+   ===================================================================== */
+const Sound = (() => {
+  let ac = null, master = null, sfx = null, mus = null, noise = null, muted = false;
+
+  function init() {
+    if (ac) { if (ac.state === "suspended") ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    master = ac.createGain();
+    master.gain.value = muted ? 0 : 0.4;
+    master.connect(ac.destination);
+    sfx = ac.createGain(); sfx.gain.value = 0.9; sfx.connect(master);
+    mus = ac.createGain(); mus.gain.value = 0.5; mus.connect(master);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noise.getChannelData(0);
+    let held = 0;
+    for (let i = 0; i < d.length; i++) {       // sample-and-hold for lo-fi chip noise
+      if (i % 4 === 0) held = Math.random() * 2 - 1;
+      d[i] = held;
+    }
+    Music.ensure();
+  }
+  function env(vol, t, dur, dest) {
+    const g = ac.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    g.connect(dest || sfx);
+    return g;
+  }
+  function tone(type, f0, f1, dur, vol, delay = 0) {
+    if (!ac) return;
+    const t = ac.currentTime + delay;
+    const o = ac.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    o.connect(env(vol, t, dur));
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(dur, vol, f0, f1, delay = 0) {
+    if (!ac) return;
+    const t = ac.currentTime + delay;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter();
+    s.buffer = noise; s.loop = true;
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    s.connect(f); f.connect(env(vol, t, dur));
+    s.start(t); s.stop(t + dur + 0.02);
+  }
+  function noteAt(type, midi, t, dur, vol) {   // scheduled note for music (absolute time)
+    if (!ac) return;
+    const o = ac.createOscillator();
+    o.type = type;
+    o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    o.connect(env(vol, t, dur, mus));
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function slideAt(type, f0, f1, t, dur, vol) {
+    if (!ac) return;
+    const o = ac.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    o.connect(env(vol, t, dur, mus));
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noiseAt(t, dur, vol, f0, high) {
+    if (!ac) return;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter();
+    s.buffer = noise; s.loop = true;
+    f.type = high ? "highpass" : "lowpass";
+    f.frequency.value = f0;
+    s.connect(f); f.connect(env(vol, t, dur, mus));
+    s.start(t); s.stop(t + dur + 0.02);
+  }
+  return {
+    init,
+    toggle() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.4; refreshSnd(); },
+    get muted() { return muted; },
+    get ac() { return ac; },
+    tone, hiss, noteAt, slideAt, noiseAt,
+    shoot(v)  { const f = v === "RAPID" ? 1150 : v === "PIERCE" ? 640 : 900;
+                tone("square", f, f * 0.24, 0.08, 0.14); },
+    hit()     { tone("square", 260, 140, 0.06, 0.2); },
+    boom(big) { hiss(big ? 0.45 : 0.22, big ? 0.75 : 0.42, big ? 1800 : 3200, 90);
+                tone("triangle", big ? 140 : 220, 35, big ? 0.4 : 0.18, 0.45); },
+    damage()  { tone("sawtooth", 180, 45, 0.3, 0.55); hiss(0.2, 0.35, 900, 100); },
+    dash()    { hiss(0.2, 0.32, 500, 5000); tone("triangle", 200, 900, 0.16, 0.22); },
+    node(n)   { const b = 392 * Math.pow(2, n * 2 / 12);
+                [1, 1.5, 2].forEach((m, i) => tone("square", b*m, b*m, 0.16, 0.16, i*0.07)); },
+    sector()  { [330,392,494,587,659,988].forEach((f, i) =>
+                  tone("triangle", f, f, 0.45, 0.3, i * 0.11)); },
+    lose()    { [330,262,196,131].forEach((f, i) => tone("sawtooth", f, f*0.94, 0.4, 0.26, i*0.22)); },
+    blip()    { tone("square", 660, 660, 0.05, 0.13); },
+    ui()      { tone("square", 440, 440, 0.03, 0.08); },
+    pickup()  { [523,659,784,1047].forEach((f, i) => tone("square", f, f, 0.09, 0.14, i*0.05)); },
+    sting()   { tone("sawtooth", 480, 900, 0.09, 0.1); },
+    tick()    { tone("square", 880, 880, 0.07, 0.18); }
+  };
+})();
+
+/* 4-bar chiptune loop: Am F C G, bass + arp + drums; tempo rises with sector */
+const Music = (() => {
+  let on = true, playing = false, step = 0, nextT = 0, mode = "title", timer = null;
+  const PROG = [45, 41, 48, 43];               // A2 F2 C3 G2 (MIDI)
+  const CH = [0, 3, 7, 12];
+  function bpm() { return mode === "title" ? 96 : Math.min(150, 112 + G.sector * 4); }
+  function sched(s, t) {
+    const bar = (s >> 4) % 4, st = s & 15, root = PROG[bar], b = 60 / bpm();
+    if (st % 2 === 0) Sound.noteAt("triangle", root + 24 + CH[(st >> 1) % 4], t, b * 0.3, 0.13);
+    if (st === 0 || st === 6 || st === 8 || st === 14)
+      Sound.noteAt("square", (st === 6 || st === 14) ? root + 12 : root, t, b * 0.24, 0.16);
+    if (st === 0 || st === 8) Sound.slideAt("sine", 150, 42, t, 0.1, 0.5);
+    if (st === 4 || st === 12) Sound.noiseAt(t, 0.06, 0.12, 4200, true);
+    if (st % 2 === 1) Sound.noiseAt(t, 0.03, 0.05, 8000, true);
+  }
+  function pump() {
+    if (!playing) return;
+    const a = Sound.ac;
+    if (!a || a.state !== "running") return;
+    if (nextT < a.currentTime - 0.1) nextT = a.currentTime + 0.05;   // resync after suspension
+    while (nextT < a.currentTime + 0.14) {
+      sched(step, nextT);
+      nextT += (60 / bpm()) / 4;
+      step = (step + 1) & 63;
+    }
+  }
+  function start() {
+    if (!on || playing || !Sound.ac) return;
+    playing = true;
+    step = 0;
+    nextT = Math.max(nextT, Sound.ac.currentTime + 0.06);
+    if (!timer) timer = setInterval(pump, 30);
+  }
+  function stop() { playing = false; }
+  return {
+    ensure() { start(); },
+    setMode(m) { if (mode !== m) { mode = m; step = 0; } },
+    toggle() { on = !on; if (on) start(); else stop(); refreshSnd(); },
+    get on() { return on; }, start, stop
+  };
+})();
+
+/* =====================================================================
+   4. STATE + HIGH SCORES
+   ===================================================================== */
+const G = {
+  state:"title",          // title | scores | briefing | play | rebuild | shipdown | continue | over | victory
+  paused:false, time:0, stateTime:0,
+  diff:1, sector:0, score:0, best:0, kills:0, lives:3, continues:0,
+  weapon:{ type:"NORMAL", t:0 },
+  shake:0, flash:0,
+  player:null, enemies:[], bullets:[], ebullets:[], pickups:[], particles:[], rings:[], nodes:[], popups:[],
+  spawnTimer:0, msg:"", msgTime:0,
+  contLast:9
+};
+const bestKey = () => "dsp_intercept_best_" + DIFFICULTY[G.diff].name;
+function loadBest() {
+  G.best = 0;
+  try { G.best = Number(localStorage.getItem(bestKey())) || 0; } catch (e) {}
+}
+function setDifficulty(i) {
+  G.diff = (i + DIFFICULTY.length) % DIFFICULTY.length;
+  loadBest();
+  try { localStorage.setItem("dsp_intercept_diff", String(G.diff)); } catch (e) {}
+}
+const award = (n, x, y) => {
+  const v = Math.round(n * DIFFICULTY[G.diff].score);
+  G.score += v;
+  if (x !== undefined) popup(x, y, "+" + v);
+  return v;
+};
+
+const keys = new Set();
+const mouse = { x:W/2, y:0, down:false, clicked:false };
+let fireQueued = false, dashQueued = false;
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+const pad = (n, l) => String(n).padStart(l, "0");
+
+function setState(s) { G.state = s; G.stateTime = 0; }
+function say(text, secs = 2) { G.msg = text; G.msgTime = secs; }
+
+function saveBest() {
+  if (G.score <= G.best) return;
+  G.best = G.score;
+  try { localStorage.setItem(bestKey(), String(G.best)); } catch (e) {}
+}
+
+try {
+  const d = localStorage.getItem("dsp_intercept_diff");
+  if (d !== null && DIFFICULTY[+d]) G.diff = +d;
+} catch (e) {}
+loadBest();
+
+const hsKey = d => "dsp95_hs_" + DIFFICULTY[d].name;
+function loadHS(d) {
+  try {
+    const t = JSON.parse(localStorage.getItem(hsKey(d)));
+    return Array.isArray(t) ? t.slice(0, HS_SIZE) : [];
+  } catch (e) { return []; }
+}
+function saveHS(d, t) { try { localStorage.setItem(hsKey(d), JSON.stringify(t)); } catch (e) {} }
+function hsQualifies(score, d) {
+  if (score <= 0) return false;
+  const t = loadHS(d);
+  return t.length < HS_SIZE || score > t[t.length - 1].score;
+}
+function hsInsert(d, name, score, sector) {
+  const t = loadHS(d);
+  t.push({ name, score, sector });
+  t.sort((a, b) => b.score - a.score);
+  const out = t.slice(0, HS_SIZE);
+  saveHS(d, out);
+  return out;
+}
+function lastInitials() { try { return localStorage.getItem("dsp95_name") || ""; } catch (e) { return ""; } }
+function rememberName(n) { try { localStorage.setItem("dsp95_name", n); } catch (e) {} }
+
+/* =====================================================================
+   5. WINDOWS 95 CHROME (windows, menus, dialogs, taskbar, start menu)
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const gameWin = $("#win-game");
+const layer = $("#modal-layer");
+let uiModal = 0, zTop = 200;
+
+const ICONS = {
+  info:'<svg width="34" height="34"><circle cx="17" cy="17" r="15" fill="#0000a8" stroke="#000"/><text x="17" y="25" font-family="Times New Roman,serif" font-size="23" font-weight="bold" fill="#fff" text-anchor="middle">i</text></svg>',
+  warn:'<svg width="34" height="34"><polygon points="17,2 32,30 2,30" fill="#ffd800" stroke="#000"/><text x="17" y="27" font-family="Tahoma" font-size="17" font-weight="bold" fill="#000" text-anchor="middle">!</text></svg>',
+  error:'<svg width="34" height="34"><circle cx="17" cy="17" r="15" fill="#c80000" stroke="#000"/><text x="17" y="24" font-family="Tahoma" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">X</text></svg>'
+};
+
+function bringFront(w) {
+  w.style.zIndex = ++zTop;
+  document.querySelectorAll(".window").forEach(o => o.classList.toggle("inactive", o !== w));
+}
+function syncChromeFocus() { gameWin.classList.toggle("inactive", uiModal > 0); }
+
+function makeDraggable(w, bar) {
+  bar.addEventListener("mousedown", e => {
+    if (e.target.closest(".tbtn")) return;
+    bringFront(w);
+    const r = w.getBoundingClientRect();
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const mv = ev => {
+      w.style.left = clamp(ev.clientX - dx, 40 - r.width, innerWidth - 60) + "px";
+      w.style.top = clamp(ev.clientY - dy, 0, innerHeight - 80) + "px";
+    };
+    const up = () => { removeEventListener("mousemove", mv); removeEventListener("mouseup", up); };
+    addEventListener("mousemove", mv);
+    addEventListener("mouseup", up);
+    e.preventDefault();
+  });
+}
+
+/* fit the game window into the viewport */
+const BASE = { w:0, h:0 };
+function fit() {
+  if (!BASE.w) { BASE.w = gameWin.offsetWidth; BASE.h = gameWin.offsetHeight; }
+  const s = Math.min(1, (innerWidth - 24) / BASE.w, (innerHeight - 38) / BASE.h);
+  const w = BASE.w * s, h = BASE.h * s;
+  gameWin.style.left = Math.max(4, (innerWidth - w) / 2) + "px";
+  gameWin.style.top = Math.max(4, (innerHeight - 34 - h) / 2) + "px";
+  gameWin.style.transform = "scale(" + s + ")";
+  gameWin.style.transformOrigin = "top left";
+}
+addEventListener("resize", fit);
+
+function setChromeTitle(t) { $("#win-game .ttext").textContent = t; }
+function setStatus(t) { $("#status-text").textContent = t; }
+function refreshSnd() {
+  const el = $("#status-snd");
+  if (el) el.textContent = "SND " + (Sound.muted ? "OFF" : "ON") + " \u00B7 MUS " + (Music.on ? "ON" : "OFF");
+}
+function refreshStatusPlay() {
+  const got = G.nodes.filter(n => n.got).length;
+  setStatus(G.state === "play" ? "Signal " + got + "/4 recovered." : "Ready. Press ENTER to launch.");
+}
+
+/* ---- generic modal ---- */
+function modal(o) {
+  uiModal++;
+  syncChromeFocus();
+  const back = document.createElement("div");
+  back.className = "modal-back";
+  const w = document.createElement("div");
+  w.className = "window dlg";
+  if (o.width) w.style.width = o.width + "px";
+  w.innerHTML =
+    '<div class="titlebar"><span class="ttext">' + (o.title || "") + '</span>' +
+    '<span class="tbtns"><b class="tbtn x">&times;</b></span></div>' +
+    '<div class="dlg-body"><div class="dlgicon">' + (o.icon || ICONS.info) + '</div>' +
+    '<div class="dlgtext">' + (o.html || "") + '</div></div>' +
+    '<div class="dlg-btns"></div>';
+  const btns = w.querySelector(".dlg-btns");
+  let done = false;
+  const close = () => {
+    if (done) return;
+    done = true;
+    uiModal--;
+    w.remove(); back.remove();
+    document.removeEventListener("keydown", kh, true);
+    syncChromeFocus();
+    if (o.onclose) o.onclose();
+  };
+  const list = o.buttons || [{ label:"OK" }];
+  list.forEach((b, i) => {
+    const bt = document.createElement("button");
+    bt.className = "w95" + (i === 0 ? " default" : "");
+    bt.textContent = b.label;
+    bt.addEventListener("click", () => { Sound.ui(); if (b.action) b.action(); close(); });
+    btns.appendChild(bt);
+  });
+  w.querySelector(".x").addEventListener("click", () => close());
+  const kh = e => {
+    if (e.key === "Enter") {
+      e.preventDefault(); e.stopPropagation();
+      (btns.querySelector(".default") || btns.firstChild).click();
+    }
+  };
+  document.addEventListener("keydown", kh, true);
+  layer.appendChild(back);
+  layer.appendChild(w);
+  return { el:w, close };
+}
+
+/* ---- menubar dropdowns ---- */
+const MENUS = {
+  Game: [
+    { l:"New Game", k:"F2", a:() => { Sound.blip(); newGame(); } },
+    { l:"Pause", k:"P", a:() => togglePause() },
+    "-",
+    { l:"Quit to Title", a:() => quitToTitle() }
+  ],
+  Options: [
+    { l:"Difficulty: EASY", chk:() => G.diff === 0, a:() => setDifficulty(0) },
+    { l:"Difficulty: NORMAL", chk:() => G.diff === 1, a:() => setDifficulty(1) },
+    { l:"Difficulty: HARD", chk:() => G.diff === 2, a:() => setDifficulty(2) },
+    "-",
+    { l:"Sound", chk:() => !Sound.muted, a:() => { Sound.init(); Sound.toggle(); } },
+    { l:"Music", chk:() => Music.on, a:() => { Sound.init(); Music.toggle(); } }
+  ],
+  Help: [
+    { l:"Operator Manual", k:"H", a:() => openManual() },
+    { l:"High Scores", k:"S", a:() => { if (G.state === "title") { setState("scores"); } else openHSTable(false); } },
+    { l:"About Dead Star Protocol...", a:() => openAbout() }
+  ]
+};
+let openMenu = null, openMenuEl = null;
+const menubar = $("#menubar");
+
+function openDrop(sp) {
+  const def = MENUS[sp.dataset.menu];
+  const d = document.createElement("div");
+  d.className = "dropdown";
+  d.innerHTML = def.map((it, i) => it === "-" ?
+    '<div class="dd-sep"></div>' :
+    '<div class="dd-it" data-i="' + i + '"><span class="chk">' +
+    (it.chk && it.chk() ? "\u2713" : "") + '</span>' + it.l +
+    (it.k ? '<span class="k">' + it.k + '</span>' : "") + '</div>').join("");
+  const r = sp.getBoundingClientRect();
+  d.style.left = r.left + "px";
+  d.style.top = r.bottom + "px";
+  d.querySelectorAll(".dd-it").forEach(el => el.addEventListener("click", e => {
+    e.stopPropagation();
+    const it = def[+el.dataset.i];
+    closeMenu();
+    Sound.init(); Sound.ui();
+    it.a();
+  }));
+  document.body.appendChild(d);
+  sp.classList.add("open");
+  openMenu = sp.dataset.menu;
+  openMenuEl = d;
+}
+function closeMenu() {
+  if (openMenuEl) { openMenuEl.remove(); openMenuEl = null; }
+  menubar.querySelectorAll("span.open").forEach(s => s.classList.remove("open"));
+  openMenu = null;
+}
+menubar.querySelectorAll("span[data-menu]").forEach(sp => {
+  sp.addEventListener("mousedown", e => {
+    e.stopPropagation();
+    if (openMenu === sp.dataset.menu) { closeMenu(); return; }
+    closeMenu(); openDrop(sp);
+  });
+  sp.addEventListener("mouseenter", () => {
+    if (openMenu && openMenu !== sp.dataset.menu) { closeMenu(); openDrop(sp); }
+  });
+});
+document.addEventListener("mousedown", e => {
+  if (openMenu && !e.target.closest(".dropdown") && !e.target.closest("#menubar")) closeMenu();
+  if (!e.target.closest("#startmenu") && !e.target.closest("#startbtn")) hideStartMenu();
+  if (!e.target.closest(".dicon")) document.querySelectorAll(".dicon.sel").forEach(i => i.classList.remove("sel"));
+});
+
+/* ---- start menu ---- */
+const smenu = $("#startmenu"), sbtn = $("#startbtn");
+function showStartMenu() { smenu.classList.remove("hidden"); sbtn.classList.add("open"); }
+function hideStartMenu() { smenu.classList.add("hidden"); sbtn.classList.remove("open"); }
+sbtn.addEventListener("mousedown", e => {
+  e.stopPropagation();
+  Sound.init(); Sound.ui();
+  smenu.classList.contains("hidden") ? showStartMenu() : hideStartMenu();
+});
+smenu.querySelectorAll("[data-sm]").forEach(it => it.addEventListener("click", () => {
+  const k = it.dataset.sm;
+  hideStartMenu(); Sound.ui();
+  if (k === "run") openRun();
+  else if (k === "help") openManual();
+  else if (k === "shutdown") openShutdownPrompt();
+}));
+smenu.querySelectorAll("[data-act]").forEach(it => it.addEventListener("click", () => {
+  hideStartMenu();
+  act(it.dataset.act);
+}));
+
+/* ---- desktop icons / windows ---- */
+function act(name) {
+  Sound.init(); Sound.ui();
+  if (name === "game") { gameWin.classList.remove("hidden"); bringFront(gameWin); canvas.focus(); }
+  else if (name === "manual") openManual();
+  else if (name === "computer") showWin("#win-computer");
+  else if (name === "bin") showWin("#win-bin");
+}
+function showWin(sel) {
+  const w = $(sel);
+  w.classList.remove("hidden");
+  bringFront(w);
+}
+document.querySelectorAll(".dicon").forEach(ic => {
+  ic.addEventListener("mousedown", e => {
+    e.stopPropagation();
+    document.querySelectorAll(".dicon.sel").forEach(i => i.classList.remove("sel"));
+    ic.classList.add("sel");
+  });
+  ic.addEventListener("dblclick", () => act(ic.dataset.act));
+});
+document.querySelectorAll(".window").forEach(w => {
+  w.addEventListener("mousedown", () => bringFront(w));
+  const bar = w.querySelector(".titlebar");
+  if (bar) makeDraggable(w, bar);
+  const cl = w.querySelector(".wclose");
+  if (cl) cl.addEventListener("click", () => w.classList.add("hidden"));
+});
+
+$("#task-game").addEventListener("click", () => {
+  gameWin.classList.remove("hidden");
+  bringFront(gameWin);
+  canvas.focus();
+});
+$("#game-min").addEventListener("click", () => gameWin.classList.add("hidden"));
+$("#game-x").addEventListener("click", () => {
+  modal({ title:"DEAD STAR PROTOCOL", icon:ICONS.warn, width:360,
+          html:'<div class="big">Cannot close protocol.</div><div class="dim">It has already seen you.</div>' });
+});
+
+/* ---- tray clock ---- */
+function tickClock() {
+  const d = new Date();
+  $("#tray-clock").textContent = pad(d.getHours(), 2) + ":" + pad(d.getMinutes(), 2);
+}
+setInterval(tickClock, 5000);
+tickClock();
+
+$("#tray-snd").addEventListener("click", () => { Sound.init(); Sound.toggle(); });
+
+/* ---- specific dialogs ---- */
+function openSectorDialog(i) {
+  const s = SECTORS[i], d = DIFFICULTY[G.diff];
+  modal({
+    title:"SECTOR " + (i + 1) + " OF " + SECTORS.length,
+    icon:ICONS.info, width:470,
+    html:'<div class="big">' + s.name + '</div>' +
+         '<div class="jp">' + s.jp + '</div>' +
+         '<div class="dim" style="font-style:italic;margin:6px 0">&ldquo;' + s.brief + '&rdquo;</div>' +
+         '<div>Recover the <b>4 signal nodes</b> to rebuild the constellation. ' +
+         'Every node you take alerts the fleet.</div>' +
+         '<div class="stats">DIFFICULTY ' + d.name.padEnd(8) + ' SHIPS ' + G.lives + '   SCORE ' + pad(G.score, 7) + '</div>',
+    buttons:[{ label:"ENGAGE" }],
+    onclose:() => beginPlay()
+  });
+  setChromeTitle("DEAD STAR PROTOCOL - SECTOR " + (i + 1) + "/" + SECTORS.length + ": " + s.name);
+  setStatus("Briefing...");
+}
+
+let pauseModal = null, pauseQuit = false;
+function togglePause() {
+  if (pauseModal) { pauseModal.close(); return; }
+  if (uiModal > 0) return;
+  if (!["play", "rebuild", "briefing"].includes(G.state)) return;
+  if (G.paused) { G.paused = false; refreshStatusPlay(); return; }
+  G.paused = true;
+  setStatus("Paused.");
+  pauseModal = modal({
+    title:"DEAD STAR PROTOCOL", icon:ICONS.info, width:370,
+    html:'<div class="big">PAUSED</div><div class="dim">The fleet waits for no one. Except now.</div>',
+    buttons:[{ label:"Resume" }, { label:"Quit to Title", action:() => { pauseQuit = true; } }],
+    onclose:() => {
+      pauseModal = null;
+      if (pauseQuit) { pauseQuit = false; quitToTitle(); }
+      else { G.paused = false; refreshStatusPlay(); }
+    }
+  });
+}
+function quitToTitle() {
+  G.paused = false;
+  saveBest();
+  setState("title");
+  setChromeTitle("DEAD STAR PROTOCOL: INTERCEPT - [TITLE]");
+  setStatus("Ready. Press ENTER to launch.");
+  Music.setMode("title");
+}
+
+function openAbout() {
+  modal({ title:"About Dead Star Protocol", icon:ICONS.info, width:430,
+    html:'<div class="big">DEAD STAR PROTOCOL: INTERCEPT</div>' +
+         '<div>ARCADE EDITION &middot; Version 2.00</div>' +
+         '<div class="dim">12 sectors &middot; 4 hostiles &middot; 3 weapon mods &middot; 3 ships</div>' +
+         '<div style="margin-top:8px">(C)1995 ORBITAL SIGNAL LABORATORY</div>' +
+         '<div class="dim">Made for Windows 95. Runs on anything. Belongs to 1995.</div>' });
+}
+function openRun() {
+  const m = modal({
+    title:"Run", icon:ICONS.info, width:420,
+    html:'<div>Type the name of a protocol, and Windows will open it for you.</div>' +
+         '<input id="run-input" class="w95" spellcheck="false" autocomplete="off">',
+    buttons:[{ label:"OK", action:() => {
+        const v = ($("#run-input") ? $("#run-input").value : "").trim();
+        if (!v) return;
+        if (/dead\s*star|intercept/i.test(v)) {
+          if (G.state === "title") { Sound.blip(); newGame(); }
+        } else {
+          modal({ title:"Run", icon:ICONS.error, width:400,
+                  html:'Cannot find <b>' + v.replace(/[<>&]/g, "") + '</b>.<br>Try one of: <b>DEADSTAR</b>, <b>INTERCEPT</b>.' });
+        }
+      } },
+      { label:"Cancel" }]
+  });
+  setTimeout(() => { const inp = $("#run-input"); if (inp) inp.focus(); }, 60);
+}
+function openShutdownPrompt() {
+  modal({
+    title:"Shut Down Windows", icon:ICONS.info, width:400,
+    html:'<div style="margin-bottom:8px">Are you sure you want to:</div>' +
+         '<label style="display:block;padding:3px 0"><input type="radio" name="sd" value="off" checked> Shut down the computer?</label>' +
+         '<label style="display:block;padding:3px 0"><input type="radio" name="sd" value="restart"> Restart the computer?</label>',
+    buttons:[{ label:"OK", action:() => {
+        const sel = document.querySelector('input[name="sd"]:checked');
+        showShutdown(sel && sel.value === "restart");
+      } },
+      { label:"Cancel" }]
+  });
+}
+function showShutdown(restart) {
+  const sd = $("#shutdown");
+  sd.style.display = "flex";
+  const done = () => { sd.style.display = "none"; sd.removeEventListener("click", done); };
+  sd.addEventListener("click", done);
+}
+function openManual() { showWin("#win-manual"); }
+
+function openHSTable(fromResult) {
+  const rows = loadHS(G.diff);
+  const body = rows.length ?
+    '<div class="stats">RANK INITIALS    SCORE  SECTOR\n' +
+    rows.map((r, i) =>
+      String(i + 1).padEnd(5) + r.name.padEnd(8) + pad(r.score, 7) + "  S" + pad(r.sector, 2)).join("\n") +
+    '</div><div class="dim" style="margin-top:8px">Difficulty: ' + DIFFICULTY[G.diff].name +
+    ' &middot; stored on this machine</div>' :
+    '<div class="dim">NO RECORDS YET - BE THE FIRST.</div>';
+  modal({
+    title:"HIGH SCORES - " + DIFFICULTY[G.diff].name, icon:ICONS.info, width:430, html:body,
+    onclose:() => { if (fromResult) toTitle(); }
+  });
+}
+function openInitials() {
+  modal({
+    title:"NEW HIGH SCORE", icon:ICONS.info, width:420,
+    html:'<div class="big">TOP 5 - ' + DIFFICULTY[G.diff].name + '</div>' +
+         '<div>Score <b>' + pad(G.score, 7) + '</b> at sector ' + (G.sector + 1) + '. Enter your initials:</div>' +
+         '<input id="ini-input" class="w95" maxlength="3" value="' + lastInitials() + '" spellcheck="false" autocomplete="off">',
+    buttons:[{ label:"OK", action:() => {
+        const inp = $("#ini-input");
+        let name = inp ? inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
+        if (!name) name = "AAA";
+        name = name.slice(0, 3);
+        rememberName(name);
+        hsInsert(G.diff, name, G.score, G.sector + 1);
+      } }],
+    onclose:() => openHSTable(true)
+  });
+  setTimeout(() => { const inp = $("#ini-input"); if (inp) inp.focus(); }, 60);
+}
+function maybeInitials() {
+  if (hsQualifies(G.score, G.diff)) openInitials();
+  else toTitle();
+}
+function toTitle() {
+  setState("title");
+  setChromeTitle("DEAD STAR PROTOCOL: INTERCEPT - [TITLE]");
+  setStatus("Ready. Press ENTER to launch.");
+  Music.setMode("title");
+}
+function openResult(win) {
+  const stats =
+    'SCORE      ' + pad(G.score, 7) + '\n' +
+    'BEST       ' + pad(G.best, 7) + '\n' +
+    'DESTROYED  ' + pad(G.kills, 7) + '\n' +
+    (win ? 'SECTOR     12/12 - ALL CONSTELLATIONS RESTORED\n'
+         : 'SECTOR     ' + (G.sector + 1) + '/12 - ' + SECTORS[G.sector].name + '\n') +
+    'CONTINUES  ' + G.continues + '\n' +
+    'DIFFICULTY ' + DIFFICULTY[G.diff].name;
+  modal({
+    title:win ? "PROTOCOL COMPLETE" : "SIGNAL LOST",
+    icon:win ? ICONS.info : ICONS.error,
+    width:440,
+    html:(win ?
+      '<div class="big">PROTOCOL COMPLETE</div><div>Twelve constellations burn again. The observatory is awake.</div>' :
+      '<div class="big">SIGNAL LOST</div><div>The interceptor drifts among the fragments.</div>') +
+      '<div class="stats">' + stats + '</div>',
+    buttons:[{ label:"OK" }],
+    onclose:() => maybeInitials()
+  });
+}
+
+/* =====================================================================
+   6. GAME FLOW
+   ===================================================================== */
+function newPlayer() {
+  return { x:W/2, y:H/2, vx:0, vy:0, a:-Math.PI/2, hull:PLAYER.hull,
+           fire:0, dash:0, dashCd:0, inv:0, dx:0, dy:-1, trail:[] };
+}
+function newGame() {
+  G.score = 0; G.kills = 0; G.continues = 0;
+  G.lives = DIFFICULTY[G.diff].lives;
+  G.player = newPlayer();
+  loadSector(0);
+}
+function loadSector(i) {
+  G.sector = i;
+  const s = SECTORS[i], p = G.player;
+  Object.assign(p, { x:W/2, y:H/2 + 20, a:-Math.PI/2, hull:p.hull, fire:0, dash:0, dashCd:0,
+                     inv:1.2, dx:0, dy:-1, trail:[] });
+  G.enemies = []; G.bullets = []; G.ebullets = []; G.pickups = []; G.particles = []; G.rings = []; G.popups = [];
+  G.nodes = s.nodes.map(([x, y]) => ({ x, y, got:false }));
+  G.weapon = { type:"NORMAL", t:0 };
+  G.spawnTimer = 1.6; G.shake = 0; G.flash = 0; G.msgTime = 0; G.paused = false;
+  fireQueued = dashQueued = false;
+  setState("briefing");
+  refreshStatusPlay();
+  openSectorDialog(i);
+}
+function beginPlay() {
+  G.spawnTimer = 1.6;
+  setState("play");
+  say("GO - RECOVER 4 SIGNAL NODES", 2.2);
+  refreshStatusPlay();
+  Music.setMode("play");
+  canvas.focus();
+}
+function respawn() {
+  const p = G.player;
+  Object.assign(p, { x:W/2, y:H/2 + 20, vx:0, vy:0, a:-Math.PI/2, hull:PLAYER.hull,
+                     fire:0, dash:0, dashCd:0, inv:2.6, dx:0, dy:-1, trail:[] });
+  G.ebullets = [];
+  G.weapon = { type:"NORMAL", t:0 };
+  ring(p.x, p.y, COL.amber, 90);
+  say("NEW SHIP LAUNCHED - " + G.lives + " REMAINING", 2);
+}
+function doContinue() {
+  G.lives = 1;
+  G.continues++;
+  respawn();
+  setState("play");
+  say("CONTINUE ACCEPTED - LAST SHIP. MAKE IT COUNT.", 2.6);
+  refreshStatusPlay();
+  Music.setMode("play");
+}
+function nextSector() {
+  if (G.sector >= SECTORS.length - 1) {
+    award(Math.ceil(G.player.hull) * 30);
+    saveBest();
+    setState("victory");
+    setChromeTitle("DEAD STAR PROTOCOL - [PROTOCOL COMPLETE]");
+    setStatus("Protocol complete.");
+    Sound.sector();
+    setTimeout(() => openResult(true), 900);
+  } else {
+    G.player.hull = Math.min(PLAYER.hull, G.player.hull + DIFFICULTY[G.diff].repair);
+    loadSector(G.sector + 1);
+  }
+}
+
+/* =====================================================================
+   7. SPAWNING + EFFECTS
+   ===================================================================== */
+function pickType(mix) {
+  let r = Math.random();
+  for (const k in mix) { if ((r -= mix[k]) <= 0) return k; }
+  return "fragment";
+}
+function spawnEnemy(type) {
+  const s = SECTORS[G.sector], def = ENEMY[type];
+  let x, y, tries = 0;
+  do {
+    const side = Math.floor(Math.random() * 4);
+    if (side === 0)      { x = rand(0, W); y = TOP - def.r - 8; }
+    else if (side === 1) { x = rand(0, W); y = BOT + def.r + 8; }
+    else if (side === 2) { x = -def.r - 8; y = rand(TOP, BOT); }
+    else                 { x = W + def.r + 8; y = rand(TOP, BOT); }
+  } while (Math.hypot(x - G.player.x, y - G.player.y) < 260 && ++tries < 20);
+  G.enemies.push({
+    type, x, y, r:def.r, hp:def.hp,
+    speed:Math.min(MAX_ENEMY_SPEED, def.speed * s.speed * DIFFICULTY[G.diff].speed * rand(0.92, 1.08)),
+    a:Math.atan2(G.player.y - y, G.player.x - x), spin:rand(0, 6.28),
+    spinV:rand(1, 2.4) * (Math.random() < 0.5 ? -1 : 1), flash:0, kx:0, ky:0, warn:0.8,
+    cd:def.fireDelay ? rand(1.2, 2.2) : 0, orbit:Math.random() < 0.5 ? -1 : 1
+  });
+}
+function spawnPickup(x, y) {
+  const types = ["SPREAD", "RAPID", "PIERCE"];
+  G.pickups.push({
+    x:clamp(x, 30, W - 30), y:clamp(y, TOP + 30, BOT - 30),
+    type:types[Math.floor(Math.random() * 3)],
+    life:9, seed:rand(0, 6.28), spin:0
+  });
+}
+function burst(x, y, color, n, power) {
+  for (let i = 0; i < n && G.particles.length < 380; i++) {
+    const a = rand(0, 6.283), v = rand(30, power);
+    G.particles.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v,
+      life:rand(0.25, 0.7), max:0.7, color, len:rand(3, 9) });
+  }
+}
+function ring(x, y, color, max) { G.rings.push({ x, y, r:6, max, color }); }
+function popup(x, y, txt, color) {
+  if (G.popups.length < 40) G.popups.push({ x, y, txt, color:color || COL.amber, life:0.9 });
+}
+
+function killEnemy(e, index) {
+  G.enemies.splice(index, 1);
+  G.kills++;
+  award(ENEMY[e.type].score, e.x, e.y - 14);
+  const big = e.type === "heavy";
+  burst(e.x, e.y, COL.red, big ? 30 : 12, big ? 260 : 190);
+  burst(e.x, e.y, COL.amber, big ? 10 : 3, 130);
+  ring(e.x, e.y, COL.red, big ? 70 : 34);
+  G.shake = Math.max(G.shake, big ? 7 : 2.5);
+  Sound.boom(big);
+  if (Math.random() < (ENEMY[e.type].drop || 0)) spawnPickup(e.x, e.y);
+}
+function hurtPlayer(amount) {
+  const p = G.player;
+  p.hull = Math.max(0, p.hull - amount);
+  p.inv = PLAYER.hitInvuln;
+  G.shake = 9; G.flash = 0.25;
+  burst(p.x, p.y, COL.amber, 16, 220);
+  Sound.damage();
+  if (p.hull <= 0) {
+    burst(p.x, p.y, COL.green, 50, 300);
+    G.lives--;
+    Sound.lose();
+    setState("shipdown");
+    setStatus(G.lives > 0 ? "Interceptor destroyed." : "All ships lost.");
+  }
+}
+
+/* =====================================================================
+   8. UPDATE
+   ===================================================================== */
+function updatePlayer(dt) {
+  const p = G.player;
+  let ix = 0, iy = 0;
+  if (keys.has("KeyA") || keys.has("ArrowLeft"))  ix--;
+  if (keys.has("KeyD") || keys.has("ArrowRight")) ix++;
+  if (keys.has("KeyW") || keys.has("ArrowUp"))    iy--;
+  if (keys.has("KeyS") || keys.has("ArrowDown"))  iy++;
+  const len = Math.hypot(ix, iy);
+  if (len) { ix /= len; iy /= len; p.dx = ix; p.dy = iy; }
+
+  p.fire -= dt; p.dashCd = Math.max(0, p.dashCd - dt); p.inv = Math.max(0, p.inv - dt);
+  if (G.weapon.type !== "NORMAL") {
+    G.weapon.t -= dt;
+    if (G.weapon.t <= 0) { G.weapon = { type:"NORMAL", t:0 }; popup(p.x, p.y - 22, "WEAPON OFFLINE", COL.dim); }
+  }
+
+  const space = keys.has("Space");
+  if (mouse.down || mouse.clicked) p.a = Math.atan2(mouse.y - p.y, mouse.x - p.x);
+  else if (!space && len) p.a = Math.atan2(iy, ix);
+
+  if (dashQueued && p.dashCd <= 0) {
+    p.dash = PLAYER.dashTime; p.dashCd = PLAYER.dashCooldown;
+    p.inv = Math.max(p.inv, PLAYER.dashInvuln);
+    ring(p.x, p.y, COL.amber, 40);
+    Sound.dash();
+  }
+  dashQueued = false;
+
+  if (p.dash > 0) {
+    p.dash -= dt;
+    p.vx = p.dx * PLAYER.dashSpeed; p.vy = p.dy * PLAYER.dashSpeed;
+    p.trail.push({ x:p.x, y:p.y, a:p.a, life:0.22 });
+  } else {
+    const k = 1 - Math.exp(-16 * dt);
+    p.vx += (ix * PLAYER.speed - p.vx) * k;
+    p.vy += (iy * PLAYER.speed - p.vy) * k;
+  }
+  p.x = clamp(p.x + p.vx * dt, 14, W - 14);
+  p.y = clamp(p.y + p.vy * dt, TOP + 14, BOT - 14);
+  for (const t of p.trail) t.life -= dt;
+  p.trail = p.trail.filter(t => t.life > 0);
+
+  if ((space || mouse.down || fireQueued) && p.fire <= 0) {
+    shoot(!(mouse.down || mouse.clicked));
+    fireQueued = false;
+  }
+  mouse.clicked = false;
+}
+
+function shoot(assist) {
+  const p = G.player, wp = WEAPONS[G.weapon.type];
+  let a = p.a;
+  if (assist) {                               // gentle keyboard aim assist, narrow cone
+    let best = 0.22;
+    for (const e of G.enemies) {
+      const d = angleDiff(Math.atan2(e.y - p.y, e.x - p.x), p.a);
+      if (Math.abs(d) < best) { best = Math.abs(d); a = p.a + d; }
+    }
+  }
+  const angles = G.weapon.type === "SPREAD" ? [-0.16, 0, 0.16] : [0];
+  for (const off of angles) {
+    G.bullets.push({
+      x:p.x + Math.cos(a + off) * 14, y:p.y + Math.sin(a + off) * 14,
+      vx:Math.cos(a + off) * wp.speed, vy:Math.sin(a + off) * wp.speed,
+      life:1.3, pierce:G.weapon.type === "PIERCE", dmg:wp.dmg, hits:[]
+    });
+  }
+  burst(p.x + Math.cos(a) * 17, p.y + Math.sin(a) * 17, COL.amber, 2, 60);
+  p.fire = wp.delay;
+  Sound.shoot(G.weapon.type);
+}
+
+function updateBullets(dt) {
+  for (let i = G.bullets.length - 1; i >= 0; i--) {
+    const b = G.bullets[i];
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    let gone = b.life <= 0 || b.x < -10 || b.x > W+10 || b.y < TOP-10 || b.y > BOT+10;
+    for (let j = G.enemies.length - 1; j >= 0 && !gone; j--) {
+      const e = G.enemies[j];
+      if (dist(b, e) < e.r + 4) {
+        if (b.pierce) {
+          if (b.hits.includes(e)) continue;
+          b.hits.push(e);
+        }
+        e.hp -= b.dmg; e.flash = 0.09;
+        e.kx += b.vx * 0.05; e.ky += b.vy * 0.05;
+        burst(b.x, b.y, COL.amber, 3, 120);
+        if (e.hp <= 0) killEnemy(e, j); else Sound.hit();
+        if (!b.pierce) gone = true;
+      }
+    }
+    if (gone) G.bullets.splice(i, 1);
+  }
+}
+
+function updateEbullets(dt) {
+  const p = G.player;
+  for (let i = G.ebullets.length - 1; i >= 0; i--) {
+    const b = G.ebullets[i];
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    let gone = b.life <= 0 || b.x < -14 || b.x > W+14 || b.y < TOP-14 || b.y > BOT+14;
+    if (!gone && p.inv <= 0 && dist(b, p) < PLAYER.radius + 2) {
+      hurtPlayer(b.dmg * DIFFICULTY[G.diff].damage);
+      gone = true;
+      if (G.state !== "play") return;      // shipdown already triggered this frame
+    }
+    if (gone) G.ebullets.splice(i, 1);
+    else if (Math.random() < 0.3) {
+      G.particles.push({ x:b.x, y:b.y, vx:0, vy:0, life:0.12, max:0.12, color:COL.orange, len:2 });
+    }
+  }
+}
+
+function updateEnemies(dt) {
+  const p = G.player, list = G.enemies;
+  for (const e of list) {
+    const def = ENEMY[e.type];
+    if (e.type === "stinger") {               // keeps distance, strafes, shoots
+      const d = dist(e, p), ang = Math.atan2(p.y - e.y, p.x - e.x);
+      const radial = d > def.range + 50 ? 1 : d < def.range - 50 ? -1 : 0;
+      const vx = Math.cos(ang) * e.speed * radial + Math.cos(ang + Math.PI/2) * e.speed * 0.85 * e.orbit;
+      const vy = Math.sin(ang) * e.speed * radial + Math.sin(ang + Math.PI/2) * e.speed * 0.85 * e.orbit;
+      e.x += (vx + e.kx) * dt; e.y += (vy + e.ky) * dt;
+      e.a = ang;
+      e.cd -= dt;
+      const inside = e.x > 0 && e.x < W && e.y > TOP && e.y < BOT;
+      if (e.cd <= 0 && e.warn <= 0 && inside) {
+        const ta = Math.atan2(p.y + p.vy * 0.15 - e.y, p.x + p.vx * 0.15 - e.x);
+        const bs = Math.min(275, def.bulletSpeed + G.sector * 7);
+        G.ebullets.push({ x:e.x + Math.cos(e.a) * 18, y:e.y + Math.sin(e.a) * 18,
+          vx:Math.cos(ta) * bs, vy:Math.sin(ta) * bs, life:3.4, dmg:def.bulletDamage });
+        Sound.sting();
+        e.cd = def.fireDelay * rand(0.85, 1.25);
+      }
+    } else {
+      let tx = p.x, ty = p.y;
+      if (e.type === "hunter") {              // hunters lead their target
+        const lead = Math.min(0.55, dist(e, p) / 700);
+        tx += p.vx * lead; ty += p.vy * lead;
+      }
+      const want = Math.atan2(ty - e.y, tx - e.x);
+      e.a += clamp(angleDiff(want, e.a), -def.turn * dt, def.turn * dt);
+      const inside = e.x > 0 && e.x < W && e.y > TOP && e.y < BOT;
+      if (!inside) e.a = want;
+      e.x += (Math.cos(e.a) * e.speed + e.kx) * dt;
+      e.y += (Math.sin(e.a) * e.speed + e.ky) * dt;
+    }
+    e.kx *= Math.exp(-8 * dt); e.ky *= Math.exp(-8 * dt);
+    e.spin += e.spinV * dt; e.flash -= dt; e.warn -= dt;
+  }
+  for (let i = 0; i < list.length; i++) {     // separation so enemies don't stack
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      const overlap = a.r + b.r - d;
+      if (overlap > 0) {
+        const px = dx / d * overlap * 0.5, py = dy / d * overlap * 0.5;
+        a.x -= px; a.y -= py; b.x += px; b.y += py;
+      }
+    }
+  }
+  for (let i = list.length - 1; i >= 0; i--) {
+    const e = list[i];
+    if (G.state !== "play") return;         // shipdown already triggered by hostile fire
+    if (dist(e, p) >= e.r + PLAYER.radius) continue;
+    if (p.dash > 0) { killEnemy(e, i); continue; }
+    if (p.inv > 0) continue;
+    const def = ENEMY[e.type];
+    if (e.type === "heavy") {
+      const a = Math.atan2(e.y - p.y, e.x - p.x);
+      e.kx = Math.cos(a) * 420; e.ky = Math.sin(a) * 420;
+    } else {
+      list.splice(i, 1);
+      burst(e.x, e.y, COL.red, 12, 180);
+    }
+    hurtPlayer(def.damage * DIFFICULTY[G.diff].damage);
+    if (G.state !== "play") return;
+  }
+}
+
+function updatePickups(dt) {
+  const p = G.player;
+  for (let i = G.pickups.length - 1; i >= 0; i--) {
+    const k = G.pickups[i];
+    k.life -= dt; k.spin += 2.4 * dt;
+    k.y += Math.sin(G.time * 2.4 + k.seed) * 10 * dt;
+    if (k.life <= 0) { G.pickups.splice(i, 1); continue; }
+    if (dist(k, p) < 24) {
+      G.pickups.splice(i, 1);
+      G.weapon = { type:k.type, t:WEAPONS[k.type].dur };
+      popup(p.x, p.y - 26, WEAPONS[k.type].name + " ONLINE", PICK_COL[k.type]);
+      ring(p.x, p.y, COL.amber, 44);
+      Sound.pickup();
+    }
+  }
+}
+
+function updateNodes() {
+  const p = G.player;
+  for (const n of G.nodes) {
+    if (n.got || dist(n, p) > 26) continue;
+    n.got = true;
+    const count = G.nodes.filter(m => m.got).length;
+    award(500, n.x, n.y - 18);
+    ring(n.x, n.y, COL.amber, 110);
+    burst(n.x, n.y, COL.amber, 24, 200);
+    Sound.node(count);
+    setStatus("Signal " + count + "/4 recovered.");
+    if (count === 4) {
+      for (let i = G.enemies.length - 1; i >= 0; i--) killEnemy(G.enemies[i], i);
+      G.ebullets = []; G.bullets = [];
+      award(1000 * (G.sector + 1));
+      setState("rebuild"); Sound.sector();
+    } else {
+      say("SIGNAL " + count + "/4 RECOVERED - HOSTILES ALERTED");
+      const wave = Math.round((count + Math.min(G.sector, 3)) * DIFFICULTY[G.diff].cap);
+      for (let i = 0; i < wave; i++) spawnEnemy(pickType(SECTORS[G.sector].mix));
+    }
+  }
+}
+
+function updateFx(dt) {
+  for (const q of G.particles) {
+    q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= Math.exp(-3*dt); q.vy *= Math.exp(-3*dt); q.life -= dt;
+  }
+  G.particles = G.particles.filter(q => q.life > 0);
+  for (const r of G.rings) r.r += (r.max - r.r) * Math.min(1, 9 * dt) + 8 * dt;
+  G.rings = G.rings.filter(r => r.r < r.max - 1);
+  for (const t of G.popups) { t.y -= 26 * dt; t.life -= dt; }
+  G.popups = G.popups.filter(t => t.life > 0);
+  G.shake *= Math.exp(-9 * dt);
+  G.flash = Math.max(0, G.flash - dt);
+  G.msgTime = Math.max(0, G.msgTime - dt);
+}
+
+function update(dt) {
+  if (G.paused || uiModal > 0) return;
+  G.time += dt; G.stateTime += dt;
+  updateFx(dt);
+  if (G.state === "play") {
+    const s = SECTORS[G.sector];
+    updatePlayer(dt);
+    updateNodes();
+    if (G.state !== "play") return;
+    updatePickups(dt);
+    G.spawnTimer -= dt;
+    if (G.spawnTimer <= 0) {
+      const found = G.nodes.filter(n => n.got).length;
+      const d = DIFFICULTY[G.diff];
+      if (G.enemies.length < Math.round(s.cap * d.cap)) spawnEnemy(pickType(s.mix));
+      G.spawnTimer = s.spawn * d.spawn * (1 - found * 0.08) * rand(0.8, 1.2);
+    }
+    updateBullets(dt);
+    updateEbullets(dt);
+    updateEnemies(dt);
+  } else if (G.state === "shipdown") {
+    if (G.stateTime > 1.5) {
+      if (G.lives > 0) { respawn(); setState("play"); refreshStatusPlay(); }
+      else { setState("continue"); G.contLast = 10; }
+    }
+  } else if (G.state === "continue") {
+    const c = Math.max(0, 9 - Math.floor(G.stateTime));
+    if (c !== G.contLast) { G.contLast = c; Sound.tick(); }
+    if (c <= 0) {
+      setState("over");
+      saveBest();
+      setChromeTitle("DEAD STAR PROTOCOL - [SIGNAL LOST]");
+      setStatus("Signal lost.");
+      setTimeout(() => openResult(false), 700);
+    }
+  } else if (G.state === "rebuild") {
+    if (G.stateTime > 4.2) nextSector();
+  }
+}
+
+/* =====================================================================
+   9. RENDERING
+   ===================================================================== */
+const stars = [];
+for (let i = 0; i < 190; i++) {
+  stars.push({ x:Math.random()*W, y:Math.random()*H, z:rand(0.2, 1), tw:rand(0, 6.28) });
+}
+
+const scanlines = document.createElement("canvas");
+scanlines.width = W; scanlines.height = H;
+(() => {
+  const c = scanlines.getContext("2d");
+  c.fillStyle = "rgba(0,0,0,0.28)";
+  for (let y = 0; y < H; y += 3) c.fillRect(0, y, W, 1);
+  const g = c.createRadialGradient(W/2, H/2, H*0.35, W/2, H/2, W*0.68);
+  g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.6)");
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+})();
+
+function glow(color, blur = 8) {
+  ctx.strokeStyle = ctx.fillStyle = ctx.shadowColor = color;
+  ctx.shadowBlur = blur;
+}
+function text(str, x, y, size, color = COL.green, align = "center") {
+  glow(color, 6);
+  ctx.font = "bold " + size + "px " + FONT;
+  ctx.textAlign = align; ctx.textBaseline = "middle";
+  ctx.fillText(str, x, y);
+}
+function line(x1, y1, x2, y2) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+}
+function poly(pts, close = true) {
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  if (close) ctx.closePath();
+  ctx.stroke();
+}
+function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke(); }
+
+function drawBackdrop() {
+  ctx.shadowBlur = 0;
+  for (const s of stars) {
+    const y = (s.y + G.time * s.z * 7) % H;
+    ctx.globalAlpha = s.z * (0.55 + 0.45 * Math.sin(G.time * 1.7 + s.tw));
+    ctx.fillStyle = s.z > 0.85 ? COL.amber : COL.green;
+    ctx.fillRect(s.x, y, s.z > 0.7 ? 2 : 1, s.z > 0.7 ? 2 : 1);
+  }
+  ctx.globalAlpha = 0.16; ctx.strokeStyle = COL.green; ctx.lineWidth = 1;
+  [110, 230, 300].forEach(r => circle(W/2, H/2, r));
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * 6.2832 + G.time * 0.015, r = i % 6 === 0 ? 290 : 298;
+    line(W/2 + Math.cos(a)*r, H/2 + Math.sin(a)*r, W/2 + Math.cos(a)*300, H/2 + Math.sin(a)*300);
+  }
+  const m = G.time * 0.06;
+  line(W/2 - Math.cos(m)*300, H/2 - Math.sin(m)*300, W/2 + Math.cos(m)*300, H/2 + Math.sin(m)*300);
+  ctx.globalAlpha = 1;
+}
+
+function drawShip(x, y, a, color, alpha = 1, thrust = false) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = alpha;
+  ctx.lineWidth = 2; glow(color, 10);
+  poly([[16,0],[-11,-11],[-5,0],[-11,11]]);
+  line(-5, 0, 6, 0);
+  if (thrust) { glow(COL.amber, 10); line(-10, -3, -15 - Math.random()*8, 0); line(-15, 0, -10, 3); }
+  ctx.restore();
+}
+function drawMiniShip(x, y, color = COL.green) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.lineWidth = 1.5; glow(color, 5);
+  poly([[8,0],[-6,-6],[-3,0],[-6,6]]);
+  ctx.restore();
+}
+
+function drawEnemy(e) {
+  ctx.save(); ctx.translate(e.x, e.y); ctx.lineWidth = 2;
+  glow(e.flash > 0 ? COL.white : COL.red, 9);
+  if (e.type === "fragment") {
+    ctx.rotate(e.spin);
+    poly([[14,0],[-2,-12],[-12,-4],[-6,11]]);
+    line(-2, -12, -6, 11);
+  } else if (e.type === "hunter") {
+    ctx.rotate(e.a);
+    poly([[15,0],[-11,-10],[-4,0],[-11,10]]);
+    line(-4, 0, -17, 0);
+  } else if (e.type === "stinger") {
+    ctx.rotate(e.a);
+    glow(e.flash > 0 ? COL.white : (e.cd < 0.5 ? COL.amber : COL.orange));
+    poly([[15,0],[-7,-9],[0,0],[-7,9]]);
+    line(15, 0, 22, 0);
+    line(-7, -9, -11, 0); line(-7, 9, -11, 0);
+  } else {
+    ctx.rotate(e.spin * 0.35);
+    const hex = r => [0,1,2,3,4,5].map(i => [Math.cos(i*1.0472)*r, Math.sin(i*1.0472)*r]);
+    poly(hex(25));
+    ctx.rotate(-e.spin * 0.8);
+    poly(hex(13));
+    for (let i = 0; i < e.hp; i++) ctx.fillRect(-10 + i * 4.5, -1.5, 3, 3);
+  }
+  ctx.restore();
+  if (e.type === "stinger" && e.cd < 0.5 && G.player) {
+    ctx.globalAlpha = 0.28; ctx.lineWidth = 1; glow(COL.red, 4);
+    line(e.x, e.y, G.player.x, G.player.y);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawNode(n, i) {
+  const t = G.time * 2.2 + i * 1.3, pulse = 1 + Math.sin(t) * 0.12;
+  ctx.save(); ctx.translate(n.x, n.y); ctx.lineWidth = 1.5;
+  glow(n.got ? COL.green : COL.amber, n.got ? 6 : 16);
+  if (!n.got) {
+    ctx.globalAlpha = 0.45; circle(0, 0, 24 * pulse); ctx.globalAlpha = 1;
+    ctx.rotate(t * 0.4);
+    poly([[0,-14],[14,0],[0,14],[-14,0]]);
+    ctx.fillRect(-3, -3, 6, 6);
+  } else {
+    line(-9, 0, 9, 0); line(0, -9, 0, 9); circle(0, 0, 4);
+  }
+  ctx.restore();
+  const ly = n.y > BOT - 70 ? n.y - 38 : n.y + 36;
+  if (!n.got) text("SIG-" + (i + 1), n.x, ly, 11, COL.amber);
+}
+
+function drawConstellation(progress) {
+  const s = SECTORS[G.sector], segs = [];
+  for (const [a, b] of s.links) segs.push([s.nodes[a], s.nodes[b], G.nodes[a].got && G.nodes[b].got]);
+  for (const [x, y, ...to] of s.extra)
+    for (const k of to) segs.push([[x, y], s.nodes[k], G.nodes[k].got]);
+  ctx.save(); ctx.lineWidth = 1.5;
+  segs.forEach(([p, q, lit], i) => {
+    if (progress < 0) {                        // live play: partial figure
+      if (!lit) return;
+      ctx.globalAlpha = 0.35; glow(COL.green, 6); line(p[0], p[1], q[0], q[1]);
+    } else {
+      const f = clamp(progress * segs.length - i, 0, 1);
+      if (!f) return;
+      ctx.globalAlpha = 1; glow(COL.amber, 14);
+      line(p[0], p[1], p[0] + (q[0]-p[0])*f, p[1] + (q[1]-p[1])*f);
+    }
+  });
+  if (progress >= 0) {
+    ctx.globalAlpha = clamp(progress * 2, 0, 1); glow(COL.white, 14);
+    for (const [x, y] of s.extra) ctx.fillRect(x-3, y-3, 6, 6);
+  }
+  ctx.restore();
+}
+
+function drawPickup(k) {
+  if (k.life < 3 && Math.floor(G.time * 6) % 2) return;
+  ctx.save(); ctx.translate(k.x, k.y); ctx.lineWidth = 1.5;
+  glow(PICK_COL[k.type], 12);
+  ctx.save(); ctx.rotate(k.spin);
+  poly([[9,0],[0,9],[-9,0],[0,-9]]);
+  ctx.restore();
+  ctx.font = "bold 11px " + FONT;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(k.type[0], 0, 1);
+  ctx.globalAlpha = 0.4; circle(0, 0, 14 + Math.sin(G.time * 5 + k.seed) * 3);
+  ctx.restore();
+  text(WEAPONS[k.type].name, k.x, k.y + 24, 9, PICK_COL[k.type]);
+}
+
+function drawWorld() {
+  const playing = G.state !== "rebuild";
+  drawConstellation(playing ? -1 : clamp(G.stateTime / 2.6, 0, 1));
+  G.nodes.forEach(drawNode);
+
+  ctx.lineWidth = 2;
+  for (const b of G.bullets) {
+    glow(b.pierce ? COL.white : COL.amber, 10);
+    line(b.x, b.y, b.x - b.vx*0.016, b.y - b.vy*0.016);
+  }
+  for (const e of G.enemies) drawEnemy(e);
+
+  for (const b of G.ebullets) {                // hostile bolts
+    ctx.lineWidth = 2; glow(COL.red, 10);
+    line(b.x, b.y, b.x - b.vx*0.02, b.y - b.vy*0.02);
+    ctx.fillStyle = COL.orange; ctx.fillRect(b.x - 1.5, b.y - 1.5, 3, 3);
+    ctx.globalAlpha = 0.3; ctx.lineWidth = 1; glow(COL.orange, 4);
+    circle(b.x, b.y, 6); ctx.globalAlpha = 1;
+  }
+
+  for (const k of G.pickups) drawPickup(k);
+
+  // Edge markers warn of incoming hostiles
+  for (const e of G.enemies) {
+    if (e.x > 0 && e.x < W && e.y > TOP && e.y < BOT) continue;
+    const x = clamp(e.x, 10, W-10), y = clamp(e.y, TOP+10, BOT-10);
+    if (Math.floor(G.time * 8) % 2) { glow(COL.red, 8); ctx.lineWidth = 1.5; poly([[x,y-6],[x+6,y],[x,y+6],[x-6,y]]); }
+  }
+
+  for (const q of G.particles) {
+    ctx.globalAlpha = clamp(q.life / q.max * 1.6, 0, 1); ctx.lineWidth = 1.5; glow(q.color, 4);
+    const v = Math.hypot(q.vx, q.vy) || 1;
+    line(q.x, q.y, q.x - q.vx/v*q.len, q.y - q.vy/v*q.len);
+  }
+  ctx.globalAlpha = 1;
+  for (const r of G.rings) {
+    ctx.globalAlpha = clamp(1 - r.r / r.max, 0, 1); ctx.lineWidth = 1.5; glow(r.color, 8);
+    circle(r.x, r.y, r.r);
+  }
+  ctx.globalAlpha = 1;
+
+  for (const t of G.popups) {
+    ctx.globalAlpha = clamp(t.life / 0.9, 0, 1);
+    text(t.txt, t.x, t.y, 13, t.color);
+  }
+  ctx.globalAlpha = 1;
+
+  const p = G.player;
+  if (p && G.state !== "over") {
+    for (const t of p.trail) drawShip(t.x, t.y, t.a, COL.amber, t.life * 2.5);
+    const blink = p.inv > 0 && p.dash <= 0 && Math.floor(G.time * 14) % 2;
+    drawShip(p.x, p.y, p.a, p.dash > 0 ? COL.amber : COL.green, blink ? 0.3 : 1, Math.hypot(p.vx,p.vy) > 60);
+  }
+}
+
+function bar(x, y, w, frac, color) {
+  ctx.lineWidth = 1; glow(color, 4);
+  ctx.strokeRect(x, y, w, 10);
+  const cells = Math.floor((w - 4) / 7), lit = Math.ceil(cells * clamp(frac, 0, 1));
+  for (let i = 0; i < lit; i++) ctx.fillRect(x + 3 + i * 7, y + 3, 5, 4);
+}
+
+function drawHUD() {
+  const p = G.player, s = SECTORS[G.sector];
+  ctx.shadowBlur = 0; ctx.fillStyle = "#000";
+  ctx.fillRect(-20, -20, W+40, TOP+20); ctx.fillRect(-20, BOT, W+40, H-BOT+20);
+  ctx.lineWidth = 1; glow(COL.dim, 4); line(0, TOP, W, TOP); line(0, BOT, W, BOT);
+
+  const low = p.hull <= 30;
+  const hc = low ? (Math.floor(G.time*4) % 2 ? COL.red : COL.amber) : COL.green;
+  text("HULL", 18, 20, 14, hc, "left");
+  bar(66, 15, 150, p.hull / PLAYER.hull, hc);
+  text(Math.ceil(p.hull) + "%", 226, 20, 14, hc, "left");
+
+  const ready = p.dashCd <= 0;
+  text("DASH", 18, 41, 14, ready ? COL.amber : COL.dim, "left");
+  bar(66, 36, 150, 1 - p.dashCd / PLAYER.dashCooldown, ready ? COL.amber : COL.dim);
+  text(ready ? "READY" : p.dashCd.toFixed(1) + "s", 226, 41, 14, ready ? COL.amber : COL.dim, "left");
+
+  const wp = WEAPONS[G.weapon.type];
+  const wcol = PICK_COL[G.weapon.type] || COL.dim;
+  text("WPN", 18, 62, 14, wcol, "left");
+  bar(66, 57, 150, wp.dur ? G.weapon.t / wp.dur : 0, wcol);
+  text(wp.name + (wp.dur ? " " + Math.max(0, G.weapon.t).toFixed(1) + "s" : " -"), 226, 62, 13, wcol, "left");
+
+  text("SECTOR " + (G.sector+1) + "/" + SECTORS.length + " : " + s.name, W/2, 20, 16);
+  const got = G.nodes.filter(n => n.got).length;
+  text("SIGNAL " + G.nodes.map(n => n.got ? "\u25C6" : "\u25C7").join(" ") + "  " + got + "/4", W/2, 41, 15, COL.amber);
+  text(DIFFICULTY[G.diff].name, W/2, 62, 14, COL.dim);
+
+  text("SCORE " + pad(G.score, 7), W-18, 20, 15, COL.green, "right");
+  text("BEST  " + pad(Math.max(G.best, G.score), 7), W-18, 41, 13, COL.dim, "right");
+  text("SHIPS", W-18, 62, 13, COL.green, "right");
+  for (let i = 0; i < G.lives; i++) drawMiniShip(W - 92 - i * 19, 62, low ? COL.red : COL.green);
+
+  const c = { fragment:0, hunter:0, stinger:0, heavy:0 };
+  G.enemies.forEach(e => c[e.type]++);
+  text("HOSTILES " + pad(G.enemies.length, 2) + "   FRG " + c.fragment + "  HNT " + c.hunter +
+       "  STG " + c.stinger + "  HVY " + c.heavy,
+       18, H-18, 13, G.enemies.length ? COL.red : COL.dim, "left");
+  text("[P] PAUSE   [M] SOUND   [N] MUSIC", W/2, H-18, 13, COL.dim);
+  text("DESTROYED " + pad(G.kills, 3) + "   CONT " + G.continues, W-18, H-18, 13, COL.dim, "right");
+}
+
+function drawTitle() {
+  const pts = [[120,120],[230,64],[310,160],[650,90],[760,180],[850,70]];
+  ctx.globalAlpha = 0.5; ctx.lineWidth = 1; glow(COL.green, 8);
+  poly(pts.slice(0,3), false); poly(pts.slice(3), false);
+  pts.forEach(([x,y]) => ctx.fillRect(x-3, y-3, 6, 6));
+  ctx.globalAlpha = 1;
+  text("\u25C6  ABANDONED OBSERVATORY SYSTEM  \u00B7  WINDOWS 95 ARCADE EDITION  \u25C6", W/2, 150, 13, COL.amber);
+  text("DEAD STAR PROTOCOL", W/2, 218, 50);
+  text("I N T E R C E P T", W/2, 276, 28, COL.amber);
+  text("\u30C7\u30C3\u30C9\u30B9\u30BF\u30FC\u30FB\u30D7\u30ED\u30C8\u30B3\u30FC\u30EB\uFF1A\u8FCE\u6483  \u00B7  12 SECTORS", W/2, 314, 14, COL.dim);
+  drawShip(W/2, 376 + Math.sin(G.time*2)*5, -Math.PI/2, COL.green, 1, true);
+
+  const DIFF_Y = 436;
+  const diffX = i => W/2 + (i - 1) * 160;
+  DIFFICULTY.forEach((d, i) => {
+    const on = i === G.diff, x = diffX(i);
+    ctx.lineWidth = on ? 2 : 1; glow(on ? COL.amber : COL.dim, on ? 10 : 2);
+    ctx.strokeRect(x - 65, DIFF_Y - 18, 130, 36);
+    text(d.name, x, DIFF_Y, 18, on ? COL.amber : COL.dim);
+    text(d.lives + " SHIPS", x, DIFF_Y + 30, 11, on ? COL.green : COL.dim);
+  });
+  text(DIFFICULTY[G.diff].info, W/2, 492, 14, COL.green);
+  if (Math.floor(G.time * 2) % 2 === 0)
+    text("PRESS ENTER OR CLICK TO LAUNCH \u00B7 FREE PLAY", W/2, 526, 20);
+  text("[\u2190/\u2192] DIFFICULTY    [H] MANUAL    [S] HIGH SCORES    [M] SOUND    [N] MUSIC", W/2, 560, 14, COL.amber);
+  const hs = loadHS(G.diff);
+  text("BEST " + pad(G.best, 7) + (hs[0] ? "    TOP " + hs[0].name + " " + pad(hs[0].score, 7) : ""), W/2, 590, 13, COL.dim);
+  text("VER 2.00 \u00B7 (C)1995 ORBITAL SIGNAL LABORATORY \u00B7 CREDIT " + pad(DIFFICULTY[G.diff].lives, 2), W/2, 620, 11, COL.dim);
+}
+
+function drawScores() {
+  panel(170, 110, 620, 420);
+  text("HIGH SCORES - " + DIFFICULTY[G.diff].name, W/2, 150, 26, COL.amber);
+  text("RANK   INITIALS    SCORE   SECTOR", W/2, 200, 15, COL.dim);
+  const rows = loadHS(G.diff);
+  if (!rows.length) text("NO RECORDS YET - BE THE FIRST.", W/2, 280, 16, COL.green);
+  rows.forEach((r, i) => {
+    text((i + 1) + ".", 300, 244 + i * 38, 17, COL.amber, "right");
+    text(r.name, 330, 244 + i * 38, 17, COL.green, "left");
+    text(pad(r.score, 7), 560, 244 + i * 38, 17, COL.green, "right");
+    text("S" + pad(r.sector, 2), 660, 244 + i * 38, 15, COL.dim, "right");
+  });
+  if (Math.floor(G.time * 2) % 2 === 0) text("ENTER OR CLICK TO RETURN", W/2, 490, 16, COL.amber);
+}
+
+function panel(x, y, w, h) {
+  ctx.shadowBlur = 0; ctx.fillStyle = "rgba(0,0,0,0.88)"; ctx.fillRect(x, y, w, h);
+  ctx.lineWidth = 1; glow(COL.green, 6); ctx.strokeRect(x, y, w, h); ctx.strokeRect(x+5, y+5, w-10, h-10);
+}
+
+function render() {
+  const k = canvas.width / W;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+
+  const inGame = !["title", "scores"].includes(G.state);
+  ctx.save();
+  if (G.shake > 0.3 && !G.paused && uiModal === 0) ctx.translate(rand(-G.shake, G.shake), rand(-G.shake, G.shake));
+  drawBackdrop();
+  if (inGame) drawWorld();
+  ctx.restore();
+
+  if (G.state === "title") drawTitle();
+  else if (G.state === "scores") drawScores();
+  else {
+    drawHUD();
+    if (G.state === "rebuild") {
+      text("CONSTELLATION RECONSTRUCTED", W/2, TOP + 26, 22, COL.amber);
+      text(G.sector < SECTORS.length - 1 ?
+        SECTORS[G.sector].name + " - SECURED. HULL REPAIR +" + DIFFICULTY[G.diff].repair :
+        "THE DEAD STAR BURNS AGAIN", W/2, TOP + 52, 15);
+    } else if (G.state === "shipdown") {
+      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(0, 0, W, H);
+      text("SHIP DESTROYED", W/2, 292, 36, COL.red);
+      text(G.lives > 0 ? G.lives + " SHIP" + (G.lives === 1 ? "" : "S") + " REMAINING" : "NO SHIPS REMAINING",
+           W/2, 340, 17, COL.amber);
+    } else if (G.state === "continue") {
+      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, W, H);
+      text("CONTINUE?", W/2, 230, 40, COL.amber);
+      text(String(Math.max(0, 9 - Math.floor(G.stateTime))), W/2, 330, 120, COL.white);
+      if (Math.floor(G.time * 3) % 2 === 0) text("ENTER / CLICK: YES", W/2, 452, 20, COL.green);
+      text("NO RESPONSE = GAME OVER", W/2, 490, 13, COL.dim);
+    } else if (G.state === "over" || G.state === "victory") {
+      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, 0, W, H);
+      text(G.state === "victory" ? "PROTOCOL COMPLETE" : "SIGNAL LOST", W/2, 250, 34, G.state === "victory" ? COL.amber : COL.red);
+    }
+    if (G.msgTime > 0 && G.state === "play") text(G.msg, W/2, TOP + 22, 15, COL.amber);
+  }
+
+  if (G.flash > 0) {
+    ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,59,48," + (G.flash * 0.6) + ")"; ctx.fillRect(0, 0, W, H);
+  }
+  ctx.shadowBlur = 0; ctx.drawImage(scanlines, 0, 0, W, H);
+}
+
+/* =====================================================================
+   10. INPUT
+   ===================================================================== */
+const CAPTURE = ["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
+
+function confirm_() {
+  if (G.state === "title") { Sound.blip(); newGame(); }
+  else if (G.state === "scores") { Sound.blip(); setState("title"); }
+  else if (G.state === "continue") { doContinue(); }
+}
+
+addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (CAPTURE.includes(e.code)) e.preventDefault();
+  Sound.init();
+  if (uiModal > 0) {
+    /* Escape / P still resume while the pause dialog itself is open */
+    if (pauseModal && (e.code === "Escape" || e.code === "KeyP") && !e.repeat) {
+      e.preventDefault(); togglePause();
+    }
+    return;
+  }
+  keys.add(e.code);
+  if (e.repeat) return;
+  if (e.code === "KeyM") Sound.toggle();
+  if (e.code === "KeyN") Music.toggle();
+  if (e.code === "Enter" || e.code === "NumpadEnter") confirm_();
+  else if (e.code === "Space" && (G.state === "title" || G.state === "scores")) confirm_();
+  else if (e.code === "Space") fireQueued = true;
+  if (e.code === "ShiftLeft" || e.code === "ShiftRight") dashQueued = true;
+  if (G.state === "title") {
+    if (e.code === "ArrowLeft" || e.code === "KeyA")  { setDifficulty(G.diff - 1); Sound.blip(); }
+    if (e.code === "ArrowRight" || e.code === "KeyD") { setDifficulty(G.diff + 1); Sound.blip(); }
+    const n = ["Digit1","Digit2","Digit3"].indexOf(e.code);
+    if (n >= 0) { setDifficulty(n); Sound.blip(); }
+    if (e.code === "KeyS") { setState("scores"); Sound.blip(); }
+    if (e.code === "KeyH") openManual();
+  }
+  if ((e.code === "KeyP" || e.code === "Escape") && !G.paused) togglePause();
+  else if (e.code === "Escape" && G.paused) togglePause();
+  if (e.code === "F2") { e.preventDefault(); Sound.blip(); newGame(); }
+  if (e.code === "KeyT" && (G.state === "over" || G.state === "victory")) quitToTitle();
+});
+addEventListener("keyup", e => keys.delete(e.code));
+
+function mousePos(e) {
+  const r = canvas.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) / r.width * W;
+  mouse.y = (e.clientY - r.top) / r.height * H;
+}
+canvas.addEventListener("mousemove", mousePos);
+canvas.addEventListener("mousedown", e => {
+  if (e.button !== 0) return;
+  e.preventDefault(); canvas.focus(); Sound.init(); mousePos(e);
+  if (G.state === "title") {                  // clicking a difficulty box selects it
+    const diffX = n => W/2 + (n - 1) * 160, DIFF_Y = 436;
+    const i = DIFFICULTY.findIndex((d, n) => Math.abs(mouse.x - diffX(n)) <= 65 && Math.abs(mouse.y - DIFF_Y) <= 18);
+    if (i >= 0) { setDifficulty(i); Sound.blip(); return; }
+  }
+  if (G.state === "play" && !G.paused) { mouse.down = true; mouse.clicked = true; fireQueued = true; }
+  else confirm_();
+});
+addEventListener("mouseup", e => { if (e.button === 0) mouse.down = false; });
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+function releaseAll() {
+  keys.clear(); mouse.down = false;
+  if (["play", "rebuild"].includes(G.state) && !G.paused && uiModal === 0) togglePause();
+}
+addEventListener("blur", releaseAll);
+document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
+
+/* =====================================================================
+   11. MAIN LOOP (fixed timestep)
+   ===================================================================== */
+let last = performance.now(), acc = 0;
+function frame(now) {
+  acc += Math.min(0.1, (now - last) / 1000);
+  last = now;
+  while (acc >= STEP) { update(STEP); acc -= STEP; }
+  render();
+  requestAnimationFrame(frame);
+}
+fit();
+refreshSnd();
+bringFront(gameWin);
+canvas.focus();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
